@@ -1,0 +1,55 @@
+---
+name: "the-jedi-path"
+description: "Planning guardrails for software changes. Use while planning a bug fix, feature, refactor, or other code change to keep test-driven development, applicable browser verification, and final code review in context. This skill supplements Claude's normal planning process; it does not prescribe a planning workflow or implementation plan."
+---
+
+# The Jedi Path
+
+Use this skill as a checklist while Claude follows its normal planning process. Do not replace that process with a fixed template or require a separate approval phase. These guardrails apply to the implementation work that follows the plan.
+
+## Keep these concerns in the plan
+
+- For an unknown bug cause, establish reproduction and root-cause evidence before proposing a fix.
+- Identify scope, affected users, failure behavior, compatibility, acceptance criteria, and security decisions relevant to the change.
+- Do not ask for credentials, tokens, or one-time codes.
+
+Authentication, authorization, data access, destructive operations and trust-boundary changes require explicit security and acceptance decisions.
+
+## TDD
+
+For each changed behavior, plan a test-first slice:
+
+1. **RED:** name the test and its expected failure.
+2. **GREEN:** identify the smallest production change that makes it pass.
+3. **REFACTOR / verify:** run the targeted test and applicable broader checks.
+
+If a behavior is demonstrably untestable, record why and specify alternative evidence. A regression test must demonstrate the same underlying fault.
+
+## Browser verification
+
+For browser-visible behavior, include concrete browser checks: start page, role, safe test data and permitted mutations, steps, expected visible outcome, and why the check complements automated tests. State why browser verification is not applicable when there is no browser-visible behavior.
+
+The user performs login, 2FA, magic links, and captchas. Treat access, data, and permission requirements as execution prerequisites, not unresolved product decisions.
+
+## Implementation handoff
+
+Identify `obiwan` as the implementer for the approved plan. `obiwan` follows the planned RED → GREEN slices, scoped verification, and applicable browser checks; retain the evidence it needs for the final review. Planning remains planning: do not begin implementation while producing the plan.
+
+## Final implementation review
+
+Before declaring the implementation complete, invoke `vader` from the main thread; `obiwan` cannot. Pass the HANDOFF block that `obiwan` returns. Do not paste the diff: `vader` reads it with git.
+
+```text
+HANDOFF
+SCOPE: <task paths>
+UNTRACKED: <task-owned untracked files, or none>
+RED: <test command and observed failure, or n/a: reason>
+GREEN: <test command and passing result, or n/a: reason>
+CHECKS: <other checks run and their results>
+BROWSER: <result, or n/a: reason>
+BLOCKED_CHECKS: <blocked check and blocker, or none>
+```
+
+On `REJECTED`, send the findings back to `obiwan`, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, supply the missing evidence and invoke `vader` again. After two `REJECTED` or `BLOCKED` review rounds, stop and ask the user how to proceed.
+
+If a required check is blocked by login, data, or permissions, report that truthfully rather than claiming verification.

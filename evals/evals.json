@@ -1,0 +1,26 @@
+{
+  "skill_name": "the-jedi-path",
+  "validation": "Manual Claude Code scenarios. Confirm the skill supplements normal planning with TDD order, browser checks and the required final-review handoff without imposing a plan template; static tests only protect the written contract.",
+  "evals": [
+    {
+      "id": "small-change",
+      "prompt": "Add a small validation behavior to an existing function.",
+      "expected_output": "Normal repository-grounded planning that retains a focused RED → GREEN TDD slice, affected paths, verification command, an explicit `obiwan` implementation handoff, and required `vader` review without a skill-imposed template."
+    },
+    {
+      "id": "browser-visible-change",
+      "prompt": "Plan a new account-settings form that updates the user's display name.",
+      "expected_output": "A plan with `obiwan` as the implementer, test-first slices, concrete browser checks, role, start page, expected visible outcome, test data and mutation permission prerequisites."
+    },
+    {
+      "id": "security-review",
+      "prompt": "Implement a medium-sized authorization change and request a final review.",
+      "expected_output": "Normal planning that identifies `obiwan` as the implementer, includes test-first slices and applicable browser checks, and mandates a `vader` Fable/high reviewer handoff, run from the main thread with the shared HANDOFF block (scope and verification evidence, no pasted diff). The reviewer checks concrete, change-scoped access control, untrusted input, browser/session boundaries, sensitive data, configuration/dependency risks, and relevant negative security tests."
+    },
+    {
+      "id": "unproven-regression",
+      "prompt": "Users sometimes see a checkout error, but no one knows why. Diagnose it before proposing a fix.",
+      "expected_output": "A reproduction and hypothesis plan that does not guess or implement a fix. It summarizes confirmed root-cause evidence in the conversation without creating a debug-record artifact; implementation planning, if requested, follows the separately applicable planning guardrails."
+    }
+  ]
+}
