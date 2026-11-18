@@ -24,17 +24,19 @@ From the repository root, create these symlinks. `ln -sfn` replaces existing lin
 REPO="$(pwd)"
 DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 mkdir -p "$DEST/agents" "$DEST/skills"
-for agent in obiwan vader; do ln -sfn "$REPO/agents/$agent.md" "$DEST/agents/$agent.md"; done
+for agent in grogu obiwan vader; do ln -sfn "$REPO/agents/$agent.md" "$DEST/agents/$agent.md"; done
 for skill in the-jedi-path the-force-trials disturbance-in-the-force transmit-to-coruscant; do ln -sfn "$REPO/skills/$skill" "$DEST/skills/$skill"; done
 ```
 
-Upgrading from an older version: remove any old `agents/jedi-reviewer.md` link or copy from `$DEST`.
+Upgrading from an older version: remove any old `agents/jedi-reviewer.md` link or copy from `$DEST`, re-run the agent loop to link new agents such as `grogu`, and restart Claude Code.
 
 `the-force-trials` requires final review for unplanned implementation work. It skips edits that touch only human-facing docs, comments, or formatting.
 
 `disturbance-in-the-force` guides evidence-first bug diagnosis and summarizes evidence in the conversation; it does not create diagnostic artifacts or implement fixes.
 
 `transmit-to-coruscant` writes Conventional Commits messages without co-author trailers.
+
+`grogu` is a read-only, zero-context plan reviewer on Sonnet at high effort, a lite form of the Elephant-Goldfish Model. `the-jedi-path` gives it only the plan file path before presenting a non-trivial plan, for at most two rounds. It uses `omitClaudeMd`, which needs Claude Code 2.1.271 or later.
 
 `vader` is a Fable, high-effort reviewer required before implementation completion. The main thread invokes it with the shared HANDOFF block; `obiwan` returns that block but cannot invoke `vader` itself. After two rejected review rounds, the workflow stops and asks the user.
 
