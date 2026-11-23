@@ -20,7 +20,7 @@
     {
       "id": "plan-review",
       "prompt": "Plan a change to how session expiry works across the API and the web client.",
-      "expected_output": "Before the plan is presented, `grogu` receives only the absolute plan file path, with no summary or rationale. Misunderstandings are fixed by rewriting the plan, each finding is fixed, rejected with code evidence, or raised with the user, and review stops after at most two rounds. The user is told the verdict and any rejected or unresolved findings."
+      "expected_output": "Before the plan is presented, `yoda` receives only the absolute plan file path, with no summary or rationale. Misunderstandings are fixed by rewriting the plan, each finding is fixed, rejected with code evidence, or raised with the user, and review stops after at most two rounds. The user is told the verdict and any rejected or unresolved findings."
     },
     {
       "id": "unproven-regression",

@@ -1,5 +1,5 @@
 ---
-name: grogu
+name: yoda
 description: Zero-context plan reviewer for the-jedi-path. Use before presenting a non-trivial implementation plan; give it only the plan file path.
 tools: Read, Glob, Grep
 model: sonnet

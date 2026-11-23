@@ -39,22 +39,22 @@ test('plans identify obiwan as the implementation agent', () => {
   assert.match(skill, /implement/i);
 });
 
-test('grogu is a read-only, zero-context plan reviewer', () => {
-  const grogu = readFileSync(new URL('agents/grogu.md', root), 'utf8');
-  assert.match(grogu, /^name: grogu$/m);
-  assert.match(grogu, /^tools: Read, Glob, Grep$/m);
-  assert.match(grogu, /^model: sonnet$/m);
-  assert.match(grogu, /^effort: high$/m);
-  assert.match(grogu, /^omitClaudeMd: true$/m);
-  assert.match(grogu, /UNDERSTANDING:/);
-  assert.match(grogu, /VERDICT: READY \| GAPS/);
+test('yoda is a read-only, zero-context plan reviewer', () => {
+  const yoda = readFileSync(new URL('agents/yoda.md', root), 'utf8');
+  assert.match(yoda, /^name: yoda$/m);
+  assert.match(yoda, /^tools: Read, Glob, Grep$/m);
+  assert.match(yoda, /^model: sonnet$/m);
+  assert.match(yoda, /^effort: high$/m);
+  assert.match(yoda, /^omitClaudeMd: true$/m);
+  assert.match(yoda, /UNDERSTANDING:/);
+  assert.match(yoda, /VERDICT: READY \| GAPS/);
 });
 
-test('plans get a bounded grogu review before they are presented', () => {
+test('plans get a bounded yoda review before they are presented', () => {
   assert.match(skill, /## Plan review/);
-  assert.match(skill, /invoke `grogu` with only the plan file's absolute path/i);
+  assert.match(skill, /invoke `yoda` with only the plan file's absolute path/i);
   assert.match(skill, /Skip this for a small fix with a proven cause and an obvious change, unless it touches authentication, authorization, data access, destructive operations or a trust boundary/i);
-  assert.match(skill, /If `grogu` is unavailable, say so and present the plan unreviewed/i);
+  assert.match(skill, /If `yoda` is unavailable, say so and present the plan unreviewed/i);
   assert.match(skill, /A misunderstanding cannot be contested/i);
   assert.match(skill, /After two rounds, stop and present the plan with the unresolved findings/i);
 });
