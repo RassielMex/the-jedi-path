@@ -23,7 +23,7 @@ For each changed behavior, plan a test-first slice:
 2. **GREEN:** identify the smallest production change that makes it pass.
 3. **REFACTOR / verify:** run the targeted test and applicable broader checks.
 
-If a behavior is demonstrably untestable, record why and specify alternative evidence. A regression test must demonstrate the same underlying fault.
+If a behavior is demonstrably untestable, record why and specify alternative evidence. A regression test must demonstrate the same underlying fault. In tests, assert on booleans, strings or other small values; never pass DOM nodes or other large objects to equality assertions, because a failing assertion formats its actual value and that can exhaust memory.
 
 ## Browser verification
 

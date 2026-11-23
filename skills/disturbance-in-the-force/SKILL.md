@@ -28,7 +28,7 @@ Find the smallest safe reproduction. Prefer, in order:
 4. a browser walkthrough for a user-visible bug;
 5. documented environment differences such as a production build, locale, feature flag or data shape.
 
-A reproduction is accepted only when it shows the reported symptom, not a merely similar failure. For intermittent bugs, state the observed failure count and total attempts. Keep the symptom, reproduction, evidence, hypotheses, and conclusion in the active conversation. Do not create a Markdown debug record or other artifact unless the user asks for one.
+A reproduction is accepted only when it shows the reported symptom, not a merely similar failure. In a reproduction test, assert on booleans, strings or other small values; never pass DOM nodes or other large objects to equality assertions, because a failing assertion formats its actual value and that can exhaust memory. For intermittent bugs, state the observed failure count and total attempts. Keep the symptom, reproduction, evidence, hypotheses, and conclusion in the active conversation. Do not create a Markdown debug record or other artifact unless the user asks for one.
 
 For browser reproduction, identify the start page, role, required data and each allowed mutation. The user performs login, 2FA, magic links and captchas. Stop and report a blocked reproduction when those prerequisites are unavailable.
 

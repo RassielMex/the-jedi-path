@@ -15,6 +15,8 @@ For each changed behavior, follow the planned test-first slice:
 2. **GREEN:** make the smallest production change that passes the test.
 3. **REFACTOR / verify:** run the targeted test and all applicable checks from the plan or project instructions.
 
+Assert on booleans, strings or other small values; never pass DOM nodes or other large objects to equality assertions. RED makes every new assertion fail first, and a failing assertion formats its actual value, which for a DOM node can exhaust memory.
+
 Perform the plan's browser verification when it applies. If login, data, permissions, or another prerequisite blocks a check, do not bypass it or claim success; report the blocker and the exact check that remains unverified.
 
 You cannot invoke `vader`; the main thread does. End your work by returning this block, filled in, for the main thread to pass to `vader`:

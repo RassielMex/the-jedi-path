@@ -59,6 +59,13 @@ test('plans get a bounded grogu review before they are presented', () => {
   assert.match(skill, /After two rounds, stop and present the plan with the unresolved findings/i);
 });
 
+test('tests assert on small values so failing assertions stay cheap', () => {
+  for (const text of [implementer, skill, debug]) {
+    assert.match(text, /never pass DOM nodes or other large objects to equality assertions/i);
+  }
+  assert.match(reviewer, /equality assertions on DOM nodes or other large objects as MAJOR/);
+});
+
 test('reviewer is mandatory and read only', () => {
   assert.match(skill, /Final implementation review/i);
   assert.match(skill, /Before declaring the implementation complete, invoke `vader`/i);

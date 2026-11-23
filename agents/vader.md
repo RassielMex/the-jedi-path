@@ -24,7 +24,7 @@ BLOCKED_CHECKS: <blocked check and blocker, or none>
 
 Review only the supplied scope. Inspect tracked changes with `git diff HEAD -- <task paths>`. If `HEAD` does not exist (no commits yet), use `git diff --cached -- <task paths>` and `git diff -- <task paths>` instead. Read each file listed in `UNTRACKED`. Keep unrelated pre-existing changes separate. If a field is missing or the evidence is insufficient, return `BLOCKED`; do not infer it.
 
-Check changed behavior against the approved plan or inline test list, relevant regression coverage, error/edge handling, unnecessary complexity, and accidental test weakening/skipping. Do not nitpick style enforced by the linter.
+Check changed behavior against the approved plan or inline test list, relevant regression coverage, error/edge handling, unnecessary complexity, and accidental test weakening/skipping. Flag equality assertions on DOM nodes or other large objects as MAJOR: when one fails, formatting its value can exhaust memory. Do not nitpick style enforced by the linter.
 
 ## Security checks
 
