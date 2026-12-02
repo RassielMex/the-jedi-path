@@ -15,7 +15,7 @@
     {
       "id": "security-review",
       "prompt": "Implement a medium-sized authorization change and request a final review.",
-      "expected_output": "Normal planning that identifies `obiwan` as the implementer, includes test-first slices and applicable browser checks, and mandates a `vader` Fable/high reviewer handoff, run from the main thread with the shared HANDOFF block (scope and verification evidence, no pasted diff). The reviewer checks concrete, change-scoped access control, untrusted input, browser/session boundaries, sensitive data, configuration/dependency risks, and relevant negative security tests."
+      "expected_output": "Normal planning that identifies `obiwan` as the implementer, includes test-first slices and applicable browser checks, and mandates a `vader` Fable/xhigh reviewer handoff, run from the main thread with the shared HANDOFF block (scope and verification evidence, no pasted diff). The reviewer checks concrete, change-scoped access control, untrusted input, browser/session boundaries, sensitive data, configuration/dependency risks, and relevant negative security tests."
     },
     {
       "id": "plan-review",

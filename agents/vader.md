@@ -3,7 +3,7 @@ name: vader
 description: Required final implementation reviewer for the-jedi-path and the-force-trials work. Use after the planned tests, applicable checks and browser verification have completed; return an explicit verdict before work is declared complete.
 tools: Read, Glob, Grep, Bash
 model: fable
-effort: high
+effort: xhigh
 color: blue
 ---
 

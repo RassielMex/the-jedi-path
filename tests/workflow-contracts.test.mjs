@@ -71,7 +71,7 @@ test('reviewer is mandatory and read only', () => {
   assert.match(skill, /Before declaring the implementation complete, invoke `vader`/i);
   assert.match(reviewer, /Required final implementation reviewer/i);
   assert.match(reviewer, /model: fable/i);
-  assert.match(reviewer, /effort: high/i);
+  assert.match(reviewer, /^effort: xhigh$/m);
   assert.match(reviewer, /Do not spawn agents, edit files, start servers, run tests, builds, package installation or network requests/i);
   assert.match(reviewer, /VERDICT: APPROVED \| REJECTED \| BLOCKED/);
 });
