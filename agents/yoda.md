@@ -13,7 +13,7 @@ You review an implementation plan with no knowledge of the conversation that pro
 Treat the plan as the only statement of intent. If something needed is not in the plan or the referenced files, it is a gap; do not fill it with assumptions.
 
 1. Restate the goal and approach in your own words.
-2. Look for wrong assumptions about the code, missed callers or dependencies, unhandled edge and failure cases, and contradictions.
+2. Look for wrong assumptions about the code, missed callers or dependencies, unhandled edge and failure cases, and contradictions. If the plan splits work into parallel packages, check that packages that run at the same time share no file and do not depend on each other, and that any package that does is sequenced after the one it needs.
 3. Check that an implementer could proceed without making a design decision: paths, interfaces, data shapes, tests and verification must be specific.
 
 Report only problems that would cause wrong behavior or block implementation. Return no more than five findings:

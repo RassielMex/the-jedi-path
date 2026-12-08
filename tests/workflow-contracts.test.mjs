@@ -59,6 +59,26 @@ test('plans get a bounded yoda review before they are presented', () => {
   assert.match(skill, /After two rounds, stop and present the plan with the unresolved findings/i);
 });
 
+test('independent packages run in parallel obiwan instances with one vader review', () => {
+  const yoda = readFileSync(new URL('agents/yoda.md', root), 'utf8');
+  assert.match(skill, /## Parallel implementation/);
+  assert.match(skill, /work packages that share no files/i);
+  assert.match(skill, /Run any package installs the plan needs before launching packages/);
+  assert.match(skill, /Each instance's prompt names its package, its slices and the files it owns; the Agent call's description carries the package name/);
+  assert.match(skill, /at most three at once/i);
+  assert.match(skill, /run the full test suite, applicable broader checks and any browser verification/);
+  assert.match(skill, /Send a failure to the `obiwan` that owns the affected file and re-run before invoking `vader`/);
+  assert.match(skill, /other fields listed per package, with the main thread's full-suite and browser results added to CHECKS and BROWSER/);
+  assert.match(implementer, /leave the full suite, repository-wide formatters, package installs and browser verification to the main thread/);
+  assert.match(skill, /Invoke `vader` with the merged block/);
+  assert.match(skill, /send each finding to the `obiwan` that owns the affected file, then re-run the full suite, re-merge and invoke `vader` again/);
+  assert.match(implementer, /When your prompt assigns you a work package, other `obiwan` instances may be working in the same tree/);
+  assert.match(implementer, /Edit only the files your package owns/);
+  assert.match(implementer, /Run only your package's targeted tests/);
+  assert.match(implementer, /Never run `git stash`, `git checkout`, `git switch`, `git restore`, `git reset` or `git clean`/);
+  assert.match(yoda, /packages that run at the same time share no file and do not depend on each other, and that any package that does is sequenced after the one it needs/);
+});
+
 test('tests assert on small values so failing assertions stay cheap', () => {
   for (const text of [implementer, skill, debug]) {
     assert.match(text, /never pass DOM nodes or other large objects to equality assertions/i);

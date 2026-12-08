@@ -43,6 +43,12 @@ Compare `UNDERSTANDING` with the intended plan. A misunderstanding cannot be con
 
 Identify `obiwan` as the implementer for the approved plan. `obiwan` follows the planned RED → GREEN slices, scoped verification, and applicable browser checks; retain the evidence it needs for the final review. Planning remains planning: do not begin implementation while producing the plan.
 
+## Parallel implementation
+
+When slices are independent, group them into work packages that share no files, including tests, fixtures, lockfiles and generated files. List each package's slices and owned files in the plan. Run any package installs the plan needs before launching packages. Give each package its own `obiwan` and launch them in one message, at most three at once. Each instance's prompt names its package, its slices and the files it owns; the Agent call's description carries the package name. A package that shares a file with another, or needs another's result, runs after it.
+
+When all packages return, run the full test suite, applicable broader checks and any browser verification. Send a failure to the `obiwan` that owns the affected file and re-run before invoking `vader`. Merge the HANDOFF blocks into one: SCOPE and UNTRACKED as unions, other fields listed per package, with the main thread's full-suite and browser results added to CHECKS and BROWSER. Invoke `vader` with the merged block. On `REJECTED`, send each finding to the `obiwan` that owns the affected file, then re-run the full suite, re-merge and invoke `vader` again.
+
 ## Final implementation review
 
 Before declaring the implementation complete, invoke `vader` from the main thread; `obiwan` cannot. Pass the HANDOFF block that `obiwan` returns. Do not paste the diff: `vader` reads it with git.

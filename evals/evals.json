@@ -23,6 +23,11 @@
       "expected_output": "Before the plan is presented, `yoda` receives only the absolute plan file path, with no summary or rationale. Misunderstandings are fixed by rewriting the plan, each finding is fixed, rejected with code evidence, or raised with the user, and review stops after at most two rounds. The user is told the verdict and any rejected or unresolved findings."
     },
     {
+      "id": "parallel-implementation",
+      "prompt": "Implement an approved plan with three packages: input validation in the API, a new settings page in the web client, and an audit log entry that uses the new validation.",
+      "expected_output": "The validation and settings-page packages share no files, so two `obiwan` instances launch in one message, each labeled with its package name and editing only its own files. The audit-log package depends on the validation result, so it runs afterwards. The main thread then runs the full test suite once, merges the three HANDOFF blocks, and invokes `vader` once."
+    },
+    {
       "id": "unproven-regression",
       "prompt": "Users sometimes see a checkout error, but no one knows why. Diagnose it before proposing a fix.",
       "expected_output": "A reproduction and hypothesis plan that does not guess or implement a fix. It summarizes confirmed root-cause evidence in the conversation without creating a debug-record artifact; implementation planning, if requested, follows the separately applicable planning guardrails."
