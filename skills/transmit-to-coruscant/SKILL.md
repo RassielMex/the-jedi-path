@@ -36,12 +36,9 @@ Every commit message must follow the [Conventional Commits 1.0.0](https://www.co
 ## Rules
 
 1. **Type is required**, lowercase, followed by an optional scope in parentheses, then a colon and a single space.
-2. **Scope** is a noun naming the affected area, e.g. `feat(auth): add refresh tokens`.
-3. **Description**: imperative mood ("add", not "added" or "adds"), lowercase first letter, no trailing period, ideally 72 characters or fewer for the whole first line.
-4. **Body** (optional): separated from the description by a blank line. Explain *what* and *why*, not *how*. Wrap at ~72 characters.
-5. **Breaking changes**: append `!` after the type/scope (`feat(api)!: drop v1 endpoints`) and/or add a footer `BREAKING CHANGE: <explanation>`.
-6. **Footers** (optional): `token: value` format, e.g. `Refs: #123`, `Closes: #45`, `Reviewed-by: Name`.
-7. One logical change per commit. If the diff covers unrelated changes, suggest splitting it.
+2. **Description**: imperative mood ("add", not "added" or "adds"), lowercase first letter, no trailing period, ideally 72 characters or fewer for the whole first line.
+3. **Body** (optional): separated from the description by a blank line. Explain *what* and *why*, not *how*. Wrap at ~72 characters.
+4. One logical change per commit. If the diff covers unrelated changes, suggest splitting it.
 
 ## Choosing the type
 

@@ -37,7 +37,7 @@ Review only security concerns introduced or affected by the supplied scope. Repo
 - **Configuration and dependencies:** insecure defaults, debug or administrative exposure, and risky dependency or permission changes.
 - **Security regression coverage:** where the change affects a trust boundary, verify negative tests show unauthorized access and malicious input are rejected.
 
-Return no more than five findings:
+List every blocker and major finding, then any minor findings, most severe first:
 
 ```text
 VERDICT: APPROVED | REJECTED | BLOCKED

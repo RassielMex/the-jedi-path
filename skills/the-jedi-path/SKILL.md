@@ -1,6 +1,6 @@
 ---
 name: "the-jedi-path"
-description: "Planning guardrails for software changes. Use while planning a bug fix, feature, refactor, or other code change to keep test-driven development, applicable browser verification, and final code review in context. This skill supplements Claude's normal planning process; it does not prescribe a planning workflow or implementation plan."
+description: "Planning guardrails for software changes. Use whenever you plan a bug fix, feature, refactor, or other code change, including changes to skill or agent prompt files and plans written in plan mode, to keep test-driven development, plan review, applicable browser verification, and final code review in context. This skill supplements Claude's normal planning process; it does not prescribe a planning workflow or implementation plan."
 ---
 
 # The Jedi Path

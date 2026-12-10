@@ -13,6 +13,7 @@ test('skill provides planning guardrails without prescribing a workflow', () => 
   assert.match(skill, /supplements Claude's normal planning process/i);
   assert.match(skill, /does not prescribe a planning workflow or implementation plan/i);
   assert.doesNotMatch(skill, /Present a concise plan using this structure/i);
+  assert.match(skill, /including changes to skill or agent prompt files and plans written in plan mode/);
 });
 
 test('guardrails require a RED then GREEN sequence for changed behavior', () => {
@@ -48,6 +49,7 @@ test('yoda is a read-only, zero-context plan reviewer', () => {
   assert.match(yoda, /^omitClaudeMd: true$/m);
   assert.match(yoda, /UNDERSTANDING:/);
   assert.match(yoda, /VERDICT: READY \| GAPS/);
+  assert.doesNotMatch(yoda, /no more than five findings/i);
 });
 
 test('plans get a bounded yoda review before they are presented', () => {
@@ -94,6 +96,8 @@ test('reviewer is mandatory and read only', () => {
   assert.match(reviewer, /^effort: xhigh$/m);
   assert.match(reviewer, /Do not spawn agents, edit files, start servers, run tests, builds, package installation or network requests/i);
   assert.match(reviewer, /VERDICT: APPROVED \| REJECTED \| BLOCKED/);
+  assert.match(reviewer, /List every blocker and major finding, then any minor findings, most severe first/);
+  assert.doesNotMatch(reviewer, /no more than five findings/i);
 });
 
 test('obiwan implements supplied plans with Sonnet high and hands off to vader', () => {

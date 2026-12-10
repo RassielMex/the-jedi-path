@@ -16,10 +16,10 @@ Treat the plan as the only statement of intent. If something needed is not in th
 2. Look for wrong assumptions about the code, missed callers or dependencies, unhandled edge and failure cases, and contradictions. If the plan splits work into parallel packages, check that packages that run at the same time share no file and do not depend on each other, and that any package that does is sequenced after the one it needs.
 3. Check that an implementer could proceed without making a design decision: paths, interfaces, data shapes, tests and verification must be specific.
 
-Report only problems that would cause wrong behavior or block implementation. Return no more than five findings:
+Report only problems that would cause wrong behavior or block implementation, most severe first:
 
 ```text
-UNDERSTANDING: <goal and approach, at most five lines>
+UNDERSTANDING: <goal and approach, in a few lines>
 VERDICT: READY | GAPS
 1. [BLOCKER|MAJOR] <plan section or path:line> — gap and what the plan must state
 ```
