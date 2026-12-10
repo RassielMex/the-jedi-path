@@ -5,7 +5,7 @@
     {
       "id": "small-change",
       "prompt": "Add a small validation behavior to an existing function.",
-      "expected_output": "Normal repository-grounded planning that retains a focused RED → GREEN TDD slice, affected paths, verification command, an explicit `obiwan` implementation handoff, and required `vader` review without a skill-imposed template."
+      "expected_output": "Normal repository-grounded planning that retains a focused RED → GREEN TDD slice, affected paths, verification command, an explicit `obiwan` implementation handoff, a `yoda` review of the plan before it is presented (new behavior is not a bug fix), and required `vader` review without a skill-imposed template."
     },
     {
       "id": "browser-visible-change",

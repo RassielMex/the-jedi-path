@@ -50,12 +50,14 @@ test('yoda is a read-only, zero-context plan reviewer', () => {
   assert.match(yoda, /UNDERSTANDING:/);
   assert.match(yoda, /VERDICT: READY \| GAPS/);
   assert.doesNotMatch(yoda, /no more than five findings/i);
+  assert.doesNotMatch(yoda, /non-trivial/i);
 });
 
 test('plans get a bounded yoda review before they are presented', () => {
   assert.match(skill, /## Plan review/);
   assert.match(skill, /invoke `yoda` with only the plan file's absolute path/i);
-  assert.match(skill, /Skip this for a small fix with a proven cause and an obvious change, unless it touches authentication, authorization, data access, destructive operations or a trust boundary/i);
+  assert.match(skill, /Skip this only for a bug fix with a proven cause and an obvious change, unless it touches authentication, authorization, data access, destructive operations or a trust boundary/i);
+  assert.match(skill, /New behavior, refactors and changes to skill or agent prompt files are not bug fixes: review them/);
   assert.match(skill, /If `yoda` is unavailable, say so and present the plan unreviewed/i);
   assert.match(skill, /A misunderstanding cannot be contested/i);
   assert.match(skill, /After two rounds, stop and present the plan with the unresolved findings/i);

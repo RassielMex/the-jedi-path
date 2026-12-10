@@ -35,7 +35,7 @@ The user performs login, 2FA, magic links, and captchas. Treat access, data, and
 
 Before presenting a plan, invoke `yoda` with only the plan file's absolute path. If the plan is not in a file yet, write it to a temporary file first. Do not add a summary or rationale: a gap the plan does not cover must stay visible. If `yoda` is unavailable, say so and present the plan unreviewed.
 
-Skip this for a small fix with a proven cause and an obvious change, unless it touches authentication, authorization, data access, destructive operations or a trust boundary.
+Skip this only for a bug fix with a proven cause and an obvious change, unless it touches authentication, authorization, data access, destructive operations or a trust boundary. New behavior, refactors and changes to skill or agent prompt files are not bug fixes: review them.
 
 Compare `UNDERSTANDING` with the intended plan. A misunderstanding cannot be contested: rewrite the unclear part. For each finding, fix the plan, reject it with evidence from the code, or ask the user when it is a product decision. If the plan changed, invoke a fresh `yoda`. After two rounds, stop and present the plan with the unresolved findings. Tell the user the verdict and any rejected findings.
 

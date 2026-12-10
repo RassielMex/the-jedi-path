@@ -36,7 +36,7 @@ Upgrading from an older version: remove any old `agents/jedi-reviewer.md` or `ag
 
 `transmit-to-coruscant` writes Conventional Commits messages without co-author trailers.
 
-`yoda` is a read-only, zero-context plan reviewer on Sonnet at high effort, a lite form of the Elephant-Goldfish Model. `the-jedi-path` gives it only the plan file path before presenting a non-trivial plan, for at most two rounds. It uses `omitClaudeMd`, which needs Claude Code 2.1.271 or later.
+`yoda` is a read-only, zero-context plan reviewer on Sonnet at high effort, a lite form of the Elephant-Goldfish Model. `the-jedi-path` gives it only the plan file path before presenting a plan, for at most two rounds. Only a bug fix with a proven cause and an obvious change may skip it. It uses `omitClaudeMd`, which needs Claude Code 2.1.271 or later.
 
 `vader` is a Fable, xhigh-effort reviewer required before implementation completion. The main thread invokes it with the shared HANDOFF block; `obiwan` returns that block but cannot invoke `vader` itself. After two rejected review rounds, the workflow stops and asks the user.
 
