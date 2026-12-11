@@ -24,4 +24,4 @@ BROWSER: <result, or n/a: reason>
 BLOCKED_CHECKS: <blocked check and blocker, or none>
 ```
 
-Keep unrelated pre-existing changes outside the reviewer scope. Resolve and re-review blocker or major findings. On `BLOCKED`, supply the missing evidence and invoke `vader` again. After two `REJECTED` or `BLOCKED` review rounds, stop and ask the user how to proceed. Report blocked checks truthfully; do not claim verification that did not occur.
+Keep unrelated pre-existing changes outside the reviewer scope. Resolve blocker and major findings, then invoke `vader` again. On `BLOCKED`, supply the missing evidence and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews. Report blocked checks truthfully; do not claim verification that did not occur.

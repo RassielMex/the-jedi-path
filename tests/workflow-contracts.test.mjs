@@ -60,7 +60,12 @@ test('plans get a bounded yoda review before they are presented', () => {
   assert.match(skill, /New behavior, refactors and changes to skill or agent prompt files are not bug fixes: review them/);
   assert.match(skill, /If `yoda` is unavailable, say so and present the plan unreviewed/i);
   assert.match(skill, /A misunderstanding cannot be contested/i);
-  assert.match(skill, /After two rounds, stop and present the plan with the unresolved findings/i);
+  assert.match(skill, /a rejected finding needs no plan change/);
+  assert.match(skill, /When `yoda` reviews the plan, present only the version it last reviewed/);
+  assert.match(skill, /invoke a fresh `yoda` on the changed plan/);
+  assert.match(skill, /After the second review, make no further changes to the plan: present it with any misunderstanding and findings unresolved/);
+  assert.match(skill, /A change the user asks for starts a new count of two reviews/);
+  assert.match(skill, /Tell the user the verdict, any rejected findings, and any misunderstanding or findings left unresolved/);
 });
 
 test('independent packages run in parallel obiwan instances with one vader review', () => {
@@ -116,7 +121,7 @@ test('the-force-trials independently requires final review for unplanned impleme
   assert.match(forceTrials, /name: "the-force-trials"/i);
   assert.match(forceTrials, /without a prior implementation plan/i);
   assert.match(forceTrials, /Before declaring the implementation complete, invoke `vader`/i);
-  assert.match(forceTrials, /Resolve and re-review blocker or major findings/i);
+  assert.match(forceTrials, /Resolve blocker and major findings, then invoke `vader` again/);
 });
 
 test('the-force-trials skips review for non-behavioral edits', () => {
@@ -144,7 +149,9 @@ test('main thread runs vader and bounds the review loop', () => {
   for (const text of [skill, forceTrials]) {
     assert.match(text, /do not paste the diff/i);
     assert.match(text, /On `BLOCKED`, supply the missing evidence/);
-    assert.match(text, /After two `REJECTED` or `BLOCKED` review rounds, stop and ask the user/);
+    assert.match(text, /Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`/);
+    assert.match(text, /After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed/);
+    assert.match(text, /A change the user directs starts a new count of two reviews/);
   }
   assert.match(skill, /send the findings back to `obiwan`/i);
 });

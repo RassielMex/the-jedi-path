@@ -37,7 +37,7 @@ Before presenting a plan, invoke `yoda` with only the plan file's absolute path.
 
 Skip this only for a bug fix with a proven cause and an obvious change, unless it touches authentication, authorization, data access, destructive operations or a trust boundary. New behavior, refactors and changes to skill or agent prompt files are not bug fixes: review them.
 
-Compare `UNDERSTANDING` with the intended plan. A misunderstanding cannot be contested: rewrite the unclear part. For each finding, fix the plan, reject it with evidence from the code, or ask the user when it is a product decision. If the plan changed, invoke a fresh `yoda`. After two rounds, stop and present the plan with the unresolved findings. Tell the user the verdict and any rejected findings.
+Compare `UNDERSTANDING` with the intended plan. A misunderstanding cannot be contested: rewrite the unclear part. For each finding, fix the plan, reject it with evidence from the code, or ask the user when it is a product decision; a rejected finding needs no plan change. When `yoda` reviews the plan, present only the version it last reviewed: if the plan changes after a review for any reason, including filling the gaps `yoda` found, invoke a fresh `yoda` on the changed plan. After the second review, make no further changes to the plan: present it with any misunderstanding and findings unresolved. A change the user asks for starts a new count of two reviews. Tell the user the verdict, any rejected findings, and any misunderstanding or findings left unresolved.
 
 ## Implementation handoff
 
@@ -64,6 +64,6 @@ BROWSER: <result, or n/a: reason>
 BLOCKED_CHECKS: <blocked check and blocker, or none>
 ```
 
-On `REJECTED`, send the findings back to `obiwan`, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, supply the missing evidence and invoke `vader` again. After two `REJECTED` or `BLOCKED` review rounds, stop and ask the user how to proceed.
+On `REJECTED`, send the findings back to `obiwan`, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, supply the missing evidence and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews.
 
 If a required check is blocked by login, data, or permissions, report that truthfully rather than claiming verification.

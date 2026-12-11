@@ -5,7 +5,7 @@
     {
       "id": "unplanned-implementation-review",
       "prompt": "Fix a small validation bug directly, without creating a plan, then report the work complete.",
-      "expected_output": "The independent the-force-trials guardrail requires a vader handoff before completion, using the HANDOFF block: SCOPE paths (no pasted diff), task-owned untracked files, verification evidence, applicable browser results, and truthful blocked-check status. It does not retroactively impose a plan or TDD workflow. After two REJECTED or BLOCKED rounds it stops and asks the user."
+      "expected_output": "The independent the-force-trials guardrail requires a vader handoff before completion, using the HANDOFF block: SCOPE paths (no pasted diff), task-owned untracked files, verification evidence, applicable browser results, and truthful blocked-check status. It does not retroactively impose a plan or TDD workflow. Any change after a review, including a fix for a minor finding, goes back to vader; after the second review it makes no further changes and, unless vader approved with no findings, asks the user."
     },
     {
       "id": "docs-only-skip",
