@@ -1,0 +1,85 @@
+---
+name: "the-jedi-path"
+description: "Planning guardrails for software changes. Use whenever you plan a bug fix, feature, refactor, or other code change, including changes to skill or agent prompt files and plans written in plan mode, to keep test-driven development, plan review, applicable browser verification, and final code review in context. This skill supplements Codex's normal planning process; it does not prescribe a planning workflow or implementation plan."
+---
+
+# The Jedi Path
+
+Use this skill as a checklist while Codex follows its normal planning process. Do not replace that process with a fixed template or require a separate approval phase. These guardrails apply to the implementation work that follows the plan.
+
+## Codex agent invocation
+
+Use the named Codex custom agents `palpatine`, `yoda`, `obiwan`, and `vader`. Their TOML files live in `${CODEX_HOME:-~/.codex}/agents/`. Apply each file's `developer_instructions`, `model`, and `model_reasoning_effort`; do not silently inherit a different model or effort. These invocation instructions are for the main thread; delegated agents follow their own role boundaries.
+
+Prefer the client's native custom-agent selector. If it exposes only generic delegation, read the matching TOML and use its instructions as the role instructions, with explicit model and reasoning settings. Map these to the client's supported parameters (for example, `model` and `reasoning_effort`). Give the agent only its task input in addition to those role instructions. If the configured model or delegation is unavailable, report the required agent as unavailable; do not impersonate it in the main thread.
+
+Start Yoda in a fresh thread without the parent conversation. Use `fork_turns: "none"` when that parameter exists, or the client's equivalent fresh-context option. Supply only the absolute plan path as task input. Mandatory Codex and project instructions still apply; fresh review does not exclude them. If the client cannot omit chat history, report Yoda as unavailable rather than claiming an independent review.
+
+## Plan drafting
+
+The main thread invokes `palpatine` to draft or revise the implementation plan. Supply the user's goal, settled decisions and constraints, relevant repository context, and an absolute output plan path. Palpatine writes that plan and returns open decisions or missing evidence to the main thread. The main thread handles user questions through the host's normal planning process, then sends settled answers back to Palpatine.
+
+Palpatine does not implement changes or spawn agents. The main thread owns the Yoda review below and sends required plan revisions to Palpatine within that same bounded review loop. Delegating plan writing does not authorize implementation or add an approval phase.
+
+## Keep these concerns in the plan
+
+- For an unknown bug cause, establish reproduction and root-cause evidence before proposing a fix.
+- Identify scope, affected users, failure behavior, compatibility, acceptance criteria, and security decisions relevant to the change.
+- Do not ask for credentials, tokens, or one-time codes.
+
+Authentication, authorization, data access, destructive operations and trust-boundary changes require explicit security and acceptance decisions.
+
+## TDD
+
+For each changed behavior, plan a test-first slice:
+
+1. **RED:** name the test and its expected failure.
+2. **GREEN:** identify the smallest production change that makes it pass.
+3. **REFACTOR / verify:** run the targeted test and applicable broader checks.
+
+If a behavior is demonstrably untestable, record why and specify alternative evidence. A regression test must demonstrate the same underlying fault. In tests, assert on booleans, strings or other small values; never pass DOM nodes or other large objects to equality assertions, because a failing assertion formats its actual value and that can exhaust memory.
+
+## Browser verification
+
+For browser-visible behavior, include concrete browser checks: start page, role, safe test data and permitted mutations, steps, expected visible outcome, and why the check complements automated tests. State why browser verification is not applicable when there is no browser-visible behavior.
+
+The user performs login, 2FA, magic links, and captchas. Treat access, data, and permission requirements as execution prerequisites, not unresolved product decisions.
+
+## Plan review
+
+Before presenting a plan, invoke `yoda` with only the plan file's absolute path. If the plan is not in a file yet, write it to a temporary file first. Do not add a summary or rationale: a gap the plan does not cover must stay visible. If `yoda` is unavailable, say so and present the plan unreviewed.
+
+Skip this only for a bug fix with a proven cause and an obvious change, unless it touches authentication, authorization, data access, destructive operations or a trust boundary. New behavior, refactors and changes to skill or agent prompt files are not bug fixes: review them.
+
+Compare `UNDERSTANDING` with the intended plan. A misunderstanding cannot be contested: rewrite the unclear part. For each finding, fix the plan, reject it with evidence from the code, or ask the user when it is a product decision; a rejected finding needs no plan change. When `yoda` reviews the plan, present only the version it last reviewed: if the plan changes after a review for any reason, including filling the gaps `yoda` found, invoke a fresh `yoda` on the changed plan. After the second review, make no further changes to the plan: present it with any misunderstanding and findings unresolved. A change the user asks for starts a new count of two reviews. Tell the user the verdict, any rejected findings, and any misunderstanding or findings left unresolved.
+
+## Implementation handoff
+
+Identify `obiwan` as the implementer for the approved plan. `obiwan` follows the planned RED → GREEN slices, scoped verification, and applicable browser checks; retain the evidence it needs for the final review. Planning remains planning: do not begin implementation while producing the plan.
+
+Include the absolute approved plan path in CHECKS so a fresh `vader` can read it and compare the implementation with the approved intent. Keep that plan file accessible until final review finishes.
+
+## Parallel implementation
+
+When slices are independent, group them into work packages that share no files, including tests, fixtures, lockfiles and generated files. List each package's slices and owned files in the plan. Run any package installs the plan needs before launching packages. Give each package its own `obiwan` and launch independent packages together, at most three at once and within the client's available agent capacity. Each instance's prompt names its package, its slices and the files it owns; the Codex agent task name identifies the package. A package that shares a file with another, or needs another's result, runs after it.
+
+When all packages return, run the full test suite, applicable broader checks and any browser verification. Send a failure to the `obiwan` that owns the affected file and re-run before invoking `vader`. Merge the HANDOFF blocks into one: SCOPE and UNTRACKED as unions, other fields listed per package, with the main thread's full-suite and browser results added to CHECKS and BROWSER. Invoke `vader` with the merged block. On `REJECTED`, send each finding to the `obiwan` that owns the affected file, then re-run the full suite, re-merge and invoke `vader` again.
+
+## Final implementation review
+
+Before declaring the implementation complete, invoke `vader` from the main thread; `obiwan` cannot. Pass the HANDOFF block that `obiwan` returns. Do not paste the diff: `vader` reads it with git.
+
+```text
+HANDOFF
+SCOPE: <task paths>
+UNTRACKED: <task-owned untracked files, or none>
+RED: <test command and observed failure, or n/a: reason>
+GREEN: <test command and passing result, or n/a: reason>
+CHECKS: <other checks run and their results>
+BROWSER: <result, or n/a: reason>
+BLOCKED_CHECKS: <blocked check and blocker, or none>
+```
+
+On `REJECTED`, send the findings back to `obiwan`, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, supply the missing evidence and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews.
+
+If a required check is blocked by login, data, or permissions, report that truthfully rather than claiming verification.

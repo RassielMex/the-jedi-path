@@ -2,6 +2,9 @@
 
 A planning guardrail skill for test-first software changes.
 
+For Codex, use the separate [Codex edition](codex/README.md), including global
+installation instructions and native TOML agent definitions.
+
 It supplements Claude's normal planning process by keeping test-first development, browser verification, and final review in context. It does not prescribe the plan's structure. Every implementation requires a final review by `vader` before the work can be declared complete.
 
 `the-force-trials` provides the same final-review handoff for implementation work completed without a prior plan. It does not add planning requirements retroactively. `obiwan` implements approved plans using Sonnet at high effort. Independent work packages that share no files can run in up to three parallel `obiwan` instances, followed by one `vader` review.

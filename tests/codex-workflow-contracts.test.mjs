@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const edition = join(root, 'codex');
+const names = ['the-jedi-path', 'the-force-trials', 'disturbance-in-the-force', 'transmit-to-coruscant'];
+const expected = { palpatine: ['gpt-6.2-sol', 'xhigh'], yoda: ['gpt-6.1-terra', 'high'], obiwan: ['gpt-6-luna', 'medium'], vader: ['gpt-6.3-astra', 'high'] };
+const read = (path) => readFileSync(join(edition, path), 'utf8');
+const agents = () => JSON.parse(execFileSync('python3', ['-c',
+  'import json,pathlib,sys,tomllib; print(json.dumps({p.stem:tomllib.loads(p.read_text()) for p in pathlib.Path(sys.argv[1]).glob("*.toml")}))',
+  join(edition, 'agents')], { encoding: 'utf8' }));
+
+test('Codex agents parse as standalone TOML with the chosen identities and settings', () => {
+  const parsed = agents();
+  assert.deepEqual(Object.keys(parsed).sort(), Object.keys(expected).sort());
+  for (const [name, [model, effort]] of Object.entries(expected)) {
+    const agent = parsed[name];
+    assert.equal(agent.name, name);
+    assert.equal(agent.model, model);
+    assert.equal(agent.model_reasoning_effort, effort);
+    assert.ok(agent.description.length > 0);
+    assert.ok(agent.developer_instructions.length > 0);
+    for (const unsupported of ['tools', 'effort', 'omitClaudeMd', 'color', 'sandbox_mode', 'approval_policy']) {
+      assert.equal(Object.hasOwn(agent, unsupported), false, `${name}: unsupported ${unsupported}`);
+    }
+  }
+});
+
+test('all four Codex skill identities survive adaptation without Claude runtime requirements', () => {
+  for (const name of names) {
+    const text = read(`skills/${name}/SKILL.md`);
+    const metadata = text.split('---')[1];
+    assert.match(metadata, new RegExp(`name: ["']?${name}["']?(?:\\r?\\n|$)`));
+    assert.match(metadata, /description: .+/);
+    assert.doesNotMatch(text, /Claude|Sonnet|Fable|omitClaudeMd|~\/\.claude|the Agent call/);
+  }
+});
+
+const handoff = (text) => text.match(/```text\n(HANDOFF\n[\s\S]*?)\n```/)?.[1];
+test('implementation and review producers and consumers share the HANDOFF protocol', () => {
+  const parsed = agents();
+  const texts = [parsed.obiwan.developer_instructions, parsed.vader.developer_instructions,
+    read('skills/the-jedi-path/SKILL.md'), read('skills/the-force-trials/SKILL.md')];
+  const block = handoff(texts[0]);
+  assert.ok(block);
+  assert.deepEqual(block.split('\n').slice(1).map(line => line.split(':')[0]),
+    ['SCOPE', 'UNTRACKED', 'RED', 'GREEN', 'CHECKS', 'BROWSER', 'BLOCKED_CHECKS']);
+  for (const text of texts.slice(1)) assert.equal(handoff(text), block);
+});
+
+test('planned-work handoffs retain the plan reference needed by an independent reviewer', () => {
+  const parsed = agents();
+  for (const text of [parsed.obiwan.developer_instructions, read('skills/the-jedi-path/SKILL.md')]) {
+    assert.match(text, /absolute (?:approved )?plan (?:file )?path[^\n]*CHECKS/);
+  }
+});
+
+test('review contracts retain fresh Yoda input and two-review stopping conditions', () => {
+  const parsed = agents();
+  const plan = read('skills/the-jedi-path/SKILL.md');
+  assert.match(plan, /fork_turns: "none"/);
+  assert.match(plan, /only the absolute plan path as task input/);
+  assert.match(parsed.yoda.developer_instructions, /no chat history/);
+  assert.match(parsed.yoda.developer_instructions, /Mandatory Codex and project instructions still apply/);
+  assert.match(plan, /After the second review, make no further changes to the plan/);
+  for (const text of [plan, read('skills/the-force-trials/SKILL.md')]) {
+    assert.match(text, /After the second review, make no further changes; unless `vader` approved with no findings/);
+    assert.match(text, /any change after a review, including a fix for a minor finding, goes back to `vader`/);
+  }
+});
+
+test('Codex evaluation cases have distinct IDs and the original scenario coverage', () => {
+  for (const file of ['evals.json', 'the-force-trials-evals.json']) {
+    const original = JSON.parse(readFileSync(join(root, 'evals', file), 'utf8'));
+    const adapted = JSON.parse(read(`evals/${file}`));
+    assert.deepEqual(adapted.evals.map(e => e.id), original.evals.map(e => e.id));
+    assert.equal(new Set(adapted.evals.map(e => e.id)).size, adapted.evals.length);
+    assert.doesNotMatch(JSON.stringify(adapted), /Claude|Fable|Sonnet/);
+  }
+});
+
+function installFixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'jedi codex install '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const skills = join(dir, 'skills');
+  const agentsDir = join(dir, 'agents');
+  const run = (...extra) => spawnSync('python3', [join(edition, 'install.py'), '--skills-dir', skills,
+    '--agents-dir', agentsDir, ...extra], { encoding: 'utf8' });
+  return { dir, skills, agentsDir, run };
+}
+
+test('global installer creates all eight links and can be repeated safely', (t) => {
+  const f = installFixture(t);
+  const first = f.run();
+  assert.equal(first.status, 0, first.stderr);
+  for (const name of names) {
+    assert.ok(lstatSync(join(f.skills, name)).isSymbolicLink());
+    assert.equal(readlinkSync(join(f.skills, name)), join(edition, 'skills', name));
+  }
+  for (const name of Object.keys(expected)) {
+    assert.equal(readlinkSync(join(f.agentsDir, `${name}.toml`)), join(edition, 'agents', `${name}.toml`));
+  }
+  assert.equal(f.run().status, 0);
+});
+
+test('installer preflight preserves conflicting files and creates no other destinations', (t) => {
+  const f = installFixture(t);
+  mkdirSync(f.agentsDir);
+  const collision = join(f.agentsDir, 'vader.toml');
+  writeFileSync(collision, 'user configuration');
+  const result = f.run();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Conflict \(preserved\):/);
+  assert.equal(readFileSync(collision, 'utf8'), 'user configuration');
+  assert.equal(existsSync(f.skills), false);
+  assert.equal(existsSync(join(f.agentsDir, 'yoda.toml')), false);
+});
+
+test('installer treats dangling links as conflicts rather than overwriting them', (t) => {
+  const f = installFixture(t);
+  mkdirSync(f.skills);
+  const collision = join(f.skills, names[0]);
+  symlinkSync(join(f.dir, 'missing'), collision);
+  const result = f.run();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Conflict \(preserved\):/);
+  assert.equal(readlinkSync(collision), join(f.dir, 'missing'));
+  assert.equal(existsSync(f.agentsDir), false);
+});
+
+test('installer dry run does not create destination directories', (t) => {
+  const f = installFixture(t);
+  const result = f.run('--dry-run');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(existsSync(f.skills), false);
+  assert.equal(existsSync(f.agentsDir), false);
+});
