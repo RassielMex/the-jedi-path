@@ -67,7 +67,11 @@ test('review contracts retain fresh Yoda input and two-review stopping condition
   assert.match(plan, /only the absolute plan path as task input/);
   assert.match(parsed.yoda.developer_instructions, /no chat history/);
   assert.match(parsed.yoda.developer_instructions, /Mandatory Codex and project instructions still apply/);
-  assert.match(plan, /After the second review, make no further changes to the plan/);
+  assert.match(plan, /Invoke a fresh `yoda` only when the plan changes in substance beyond what the findings asked for/);
+  assert.match(plan, /Run at most two reviews per plan, including after edits the user asks for/);
+  const reviewRule = (text) => text.split('\n').find((line) => line.startsWith('Compare `UNDERSTANDING`'));
+  assert.ok(reviewRule(plan), 'Codex edition has the plan-review rule');
+  assert.equal(reviewRule(plan), reviewRule(readFileSync(join(root, 'skills/the-jedi-path/SKILL.md'), 'utf8')), 'plan-review rule matches the Claude edition');
   for (const text of [plan, read('skills/the-force-trials/SKILL.md')]) {
     assert.match(text, /After the second review, make no further changes; unless `vader` approved with no findings/);
     assert.match(text, /any change after a review, including a fix for a minor finding, goes back to `vader`/);

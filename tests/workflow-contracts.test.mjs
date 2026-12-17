@@ -60,12 +60,11 @@ test('plans get a bounded yoda review before they are presented', () => {
   assert.match(skill, /New behavior, refactors and changes to skill or agent prompt files are not bug fixes: review them/);
   assert.match(skill, /If `yoda` is unavailable, say so and present the plan unreviewed/i);
   assert.match(skill, /A misunderstanding cannot be contested/i);
-  assert.match(skill, /a rejected finding needs no plan change/);
-  assert.match(skill, /When `yoda` reviews the plan, present only the version it last reviewed/);
-  assert.match(skill, /invoke a fresh `yoda` on the changed plan/);
-  assert.match(skill, /After the second review, make no further changes to the plan: present it with any misunderstanding and findings unresolved/);
-  assert.match(skill, /A change the user asks for starts a new count of two reviews/);
-  assert.match(skill, /Tell the user the verdict, any rejected findings, and any misunderstanding or findings left unresolved/);
+  assert.match(skill, /Invoke a fresh `yoda` only when the plan changes in substance beyond what the findings asked for: new or different files, behavior, interfaces, tests or verification/);
+  assert.match(skill, /Fixes that apply a finding as stated, clarifications of a misunderstanding, and wording or naming edits need no new review; list them for the user as changes made after the review/);
+  assert.match(skill, /Run at most two reviews per plan, including after edits the user asks for/);
+  assert.match(skill, /Tell the user the verdict, any rejected findings, the changes made after the last review, and anything left unresolved/);
+  assert.doesNotMatch(skill, /A change the user asks for starts a new count/);
 });
 
 test('independent packages run in parallel obiwan instances with one vader review', () => {
