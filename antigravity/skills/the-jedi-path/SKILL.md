@@ -1,0 +1,81 @@
+---
+name: "the-jedi-path"
+description: "Planning guardrails for software changes. Use whenever you plan a bug fix, feature, refactor, or other code change, including changes to skill or agent prompt files and plans written in plan mode, to keep test-driven development, plan review, applicable browser verification, and final code review in context. This skill supplements Antigravity's normal planning process; it does not prescribe a planning workflow or implementation plan."
+---
+
+# The Jedi Path
+
+Use this skill as a checklist while Antigravity follows its normal planning process. Do not replace that process with a fixed template or require a separate approval phase. These guardrails apply to the implementation work that follows the plan.
+
+## Antigravity agents
+
+`yoda`, `obiwan` and `vader` come from this plugin. These rules are for the main thread. Call each with `invoke_subagent` by name, in workspace `inherit`. Their agent files set the model tier; do not override it. If an agent cannot be run, report it as unavailable; do not impersonate it. Start a new `yoda` for every review; never message an earlier one. `yoda`'s prompt is the absolute plan path and nothing else.
+
+### Running vader
+
+Call `vader` with `invoke_subagent` by name, in workspace `inherit`, with the filled HANDOFF block as its whole prompt. Start a new `vader` for every review; never message an earlier one. Its agent file sets the model; do not override it. The session asks before each shell command `vader` runs.
+
+The review is `BLOCKED`, never approved, if `vader` cannot be run or returns no `VERDICT:` line. Do not review in the main thread.
+
+## Keep these concerns in the plan
+
+- For an unknown bug cause, establish reproduction and root-cause evidence before proposing a fix.
+- Identify scope, affected users, failure behavior, compatibility, acceptance criteria, and security decisions relevant to the change.
+- Do not ask for credentials, tokens, or one-time codes.
+
+Authentication, authorization, data access, destructive operations and trust-boundary changes require explicit security and acceptance decisions.
+
+## TDD
+
+For each changed behavior, plan a test-first slice:
+
+1. **RED:** name the test and its expected failure.
+2. **GREEN:** identify the smallest production change that makes it pass.
+3. **REFACTOR / verify:** run the targeted test and applicable broader checks.
+
+If a behavior is demonstrably untestable, record why and specify alternative evidence. A regression test must demonstrate the same underlying fault. In tests, assert on booleans, strings or other small values; never pass DOM nodes or other large objects to equality assertions, because a failing assertion formats its actual value and that can exhaust memory.
+
+## Browser verification
+
+For browser-visible behavior, include concrete browser checks: start page, role, safe test data and permitted mutations, steps, expected visible outcome, and why the check complements automated tests. State why browser verification is not applicable when there is no browser-visible behavior.
+
+The user performs login, 2FA, magic links, and captchas. Treat access, data, and permission requirements as execution prerequisites, not unresolved product decisions.
+
+## Plan review
+
+Before presenting a plan, invoke `yoda` with only the plan file's absolute path. If the plan is not in a file yet, write it to a temporary file first. Do not add a summary or rationale: a gap the plan does not cover must stay visible. If `yoda` is unavailable, say so and present the plan unreviewed.
+
+Skip this only for a bug fix with a proven cause and an obvious change, unless it touches authentication, authorization, data access, destructive operations or a trust boundary. New behavior, refactors and changes to skill or agent prompt files are not bug fixes: review them.
+
+Compare `UNDERSTANDING` with the intended plan. A misunderstanding cannot be contested: rewrite the unclear part. For each finding, fix the plan, reject it with evidence from the code, or ask the user when it is a product decision. Invoke a fresh `yoda` only when the plan changes in substance beyond what the findings asked for: new or different files, behavior, interfaces, tests or verification. Fixes that apply a finding as stated, clarifications of a misunderstanding, and wording or naming edits need no new review; list them for the user as changes made after the review. Run at most two reviews per plan, including after edits the user asks for. Tell the user the verdict, any rejected findings, the changes made after the last review, and anything left unresolved.
+
+## Implementation handoff
+
+Identify `obiwan` as the implementer for the approved plan. `obiwan` follows the planned RED → GREEN slices, scoped verification, and applicable browser checks; retain the evidence it needs for the final review. Planning remains planning: do not begin implementation while producing the plan.
+
+Include the absolute approved plan path in CHECKS so a fresh `vader` can read it and compare the implementation with the approved intent. Keep that plan file accessible until final review finishes.
+
+## Parallel implementation
+
+When slices are independent, group them into work packages that share no files, including tests, fixtures, lockfiles and generated files. List each package's slices and owned files in the plan. Run any package installs the plan needs before launching packages. Give each package its own `obiwan` and invoke them together in workspace `inherit` (never `branch`: the packages share one tree), at most three at once. Each instance's prompt names its package, its slices and the files it owns; the subagent's role carries the package name. A package that shares a file with another, or needs another's result, runs after it.
+
+When all packages return, run the full test suite, applicable broader checks and any browser verification. Send a failure to the `obiwan` that owns the affected file and re-run before invoking `vader`. Merge the HANDOFF blocks into one: SCOPE and UNTRACKED as unions, other fields listed per package, with the main thread's full-suite and browser results added to CHECKS and BROWSER. Invoke `vader` with the merged block. On `REJECTED`, send each finding to the `obiwan` that owns the affected file, then re-run the full suite, re-merge and invoke `vader` again.
+
+## Final implementation review
+
+Before declaring the implementation complete, invoke `vader` from the main thread; `obiwan` cannot. Pass the HANDOFF block that `obiwan` returns. Run it as described under Running vader. Do not paste the diff: `vader` reads it with git.
+
+```text
+HANDOFF
+SCOPE: <task paths>
+UNTRACKED: <task-owned untracked files, or none>
+RED: <test command and observed failure, or n/a: reason>
+GREEN: <test command and passing result, or n/a: reason>
+CHECKS: <other checks run and their results>
+BROWSER: <result, or n/a: reason>
+BLOCKED_CHECKS: <blocked check and blocker, or none>
+```
+
+On `REJECTED`, send the findings back to `obiwan`, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, supply the missing evidence and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews.
+
+If a required check is blocked by login, data, or permissions, report that truthfully rather than claiming verification.

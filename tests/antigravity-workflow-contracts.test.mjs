@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const root = new URL('../', import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), 'utf8');
+
+const parse = (text) => {
+  const [, head, body] = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const meta = {};
+  let key;
+  for (const line of head.split('\n')) {
+    const item = line.match(/^ {2}- (.+)$/);
+    if (item) {
+      meta[key].push(item[1]);
+      continue;
+    }
+    const [, name, value] = line.match(/^(\w+):(?: (.*))?$/);
+    key = name;
+    meta[key] = value ?? [];
+  }
+  return { meta, body };
+};
+
+const agent = (name) => parse(read(`antigravity/agents/${name}.md`));
+const claudeAgent = (name) => parse(read(`agents/${name}.md`));
+
+const yodaAdded = 'Your only file tool reads a file by its path; you cannot search or list the repository. Say in `UNDERSTANDING` that callers outside the files you read were not checked.';
+const obiwanAdded = 'Include the absolute approved plan path in CHECKS, along with the commands and results, so the independent reviewer can read the approved intent.';
+const vaderAdded = [
+  'For planned work, read the approved plan at the absolute path supplied in CHECKS. If that reference is missing or unreadable, return BLOCKED and request it. Unplanned work is marked `unplanned: no plan` in CHECKS; use the inline test list that follows it and do not ask for a plan.',
+  'Your file tool reads one file by its path and cannot search or list. Use the shell only for `git diff` and, when a finding needs it, read-only `git grep` or `git ls-files`. The user approves each command; if `git diff` is refused, return BLOCKED. Never write or edit a file.',
+];
+
+const agents = {
+  yoda: {
+    model: 'pro',
+    inheritMcp: 'false',
+    tools: ['read_file', 'send_message'],
+  },
+  obiwan: {
+    model: 'flash',
+    tools: ['read_file', 'edit_file', 'write_file', 'run_command', 'manage_task', 'send_message'],
+  },
+  vader: {
+    model: 'pro',
+    inheritMcp: 'false',
+    commandExecutionPolicy: '"off"',
+    tools: ['read_file', 'run_command', 'manage_task', 'send_message'],
+  },
+};
+
+test('plugin.json names the plugin with a semver version', () => {
+  const plugin = JSON.parse(read('antigravity/plugin.json'));
+  assert.equal(plugin.name, 'the-jedi-path');
+  assert.match(plugin.version, /^\d+\.\d+\.\d+$/);
+});
+
+test('agents are exactly yoda, obiwan and vader with the planned frontmatter', () => {
+  const files = readdirSync(new URL('antigravity/agents/', root)).sort();
+  assert.deepEqual(files, ['obiwan.md', 'vader.md', 'yoda.md']);
+  for (const [name, expected] of Object.entries(agents)) {
+    const { meta } = agent(name);
+    const claude = claudeAgent(name).meta;
+    const wanted = {
+      name: claude.name,
+      description: claude.description,
+      mainAgent: 'false',
+      subagent: 'true',
+      ...expected,
+    };
+    assert.deepEqual(Object.keys(meta).sort(), Object.keys(wanted).sort(), name);
+    for (const [key, value] of Object.entries(wanted)) {
+      assert.deepEqual(meta[key], value, `${name} ${key}`);
+    }
+  }
+  for (const name of ['yoda', 'vader']) {
+    const { tools } = agent(name).meta;
+    assert.equal(tools.includes('edit_file') || tools.includes('write_file'), false, name);
+  }
+});
+
+test('agent bodies are the Claude bodies plus the planned paragraphs', () => {
+  for (const [name, added] of [['yoda', yodaAdded], ['obiwan', obiwanAdded]]) {
+    const { body } = agent(name);
+    assert.equal(body.includes(`${added}\n\n`), true, `${name} has its added paragraph`);
+    assert.equal(body.replace(`${added}\n\n`, '') === claudeAgent(name).body, true, `${name} body`);
+  }
+  assert.equal(agent('yoda').body.trim().split('\n\n')[1] === yodaAdded, true, 'yoda paragraph position');
+  assert.equal(agent('obiwan').body.includes(`${obiwanAdded}\n\n\`\`\`text\nHANDOFF`), true, 'obiwan paragraph position');
+
+  const { body } = agent('vader');
+  for (const paragraph of claudeAgent('vader').body.trim().split(/\n\n+/)) {
+    assert.equal(body.includes(paragraph), true, paragraph.slice(0, 60));
+  }
+  const paragraphs = body.trim().split(/\n\n+/);
+  const at = paragraphs.findIndex((paragraph) => paragraph.startsWith('Review only the supplied scope'));
+  assert.deepEqual(paragraphs.slice(at + 1, at + 3), vaderAdded);
+});
+
+const skill = (name) => read(`antigravity/skills/${name}/SKILL.md`);
+const handoffBlock = (text) => text.match(/```text\nHANDOFF\n[\s\S]*?```/)?.[0];
+const ownSkills = ['the-jedi-path', 'the-force-trials'];
+const runningVader = [
+  'Call `vader` with `invoke_subagent` by name, in workspace `inherit`, with the filled HANDOFF block as its whole prompt. Start a new `vader` for every review; never message an earlier one. Its agent file sets the model; do not override it. The session asks before each shell command `vader` runs.',
+  'The review is `BLOCKED`, never approved, if `vader` cannot be run or returns no `VERDICT:` line. Do not review in the main thread.',
+].join('\n\n');
+
+test('obiwan, vader and the skills share one HANDOFF block', () => {
+  const block = handoffBlock(read('skills/the-jedi-path/SKILL.md'));
+  assert.ok(block, 'the Claude skill defines the HANDOFF block');
+  for (const name of ownSkills) assert.equal(handoffBlock(skill(name)) === block, true, name);
+  for (const name of ['obiwan', 'vader']) assert.equal(handoffBlock(agent(name).body) === block, true, name);
+});
+
+test('skills keep the UNDERSTANDING comparison and the review bound', () => {
+  const compare = (text) => text.split('\n').find((line) => line.startsWith('Compare `UNDERSTANDING`'));
+  const line = compare(read('skills/the-jedi-path/SKILL.md'));
+  assert.ok(line, 'the Claude skill has the line');
+  assert.equal(compare(skill('the-jedi-path')) === line, true);
+  for (const name of ownSkills) {
+    assert.equal(skill(name).includes('After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed.'), true, name);
+  }
+});
+
+test('skills say how to run vader and mark unplanned work', () => {
+  for (const name of ownSkills) assert.equal(skill(name).includes(runningVader), true, name);
+  assert.equal(skill('the-force-trials').includes('unplanned: no plan'), true);
+  assert.equal(agent('vader').body.includes('unplanned: no plan'), true);
+});
+
+test('agents and own skills carry no Claude-only wording', () => {
+  const files = [
+    ...Object.keys(agents).map((name) => `antigravity/agents/${name}.md`),
+    ...ownSkills.map((name) => `antigravity/skills/${name}/SKILL.md`),
+  ];
+  for (const file of files) {
+    const found = read(file).match(/Claude|Sonnet|Fable|omitClaudeMd|the Agent call|dangerously/)?.[0] ?? '';
+    assert.equal(found, '', file);
+  }
+});
+
+test('shared skills are symlinks to the root skills', () => {
+  for (const name of ['disturbance-in-the-force', 'transmit-to-coruscant']) {
+    const link = new URL(`antigravity/skills/${name}`, root);
+    assert.equal(lstatSync(link).isSymbolicLink(), true, name);
+    assert.equal(realpathSync(link), realpathSync(new URL(`skills/${name}`, root)), name);
+  }
+});
+
+const hasAgy = spawnSync('agy', ['--version']).status === 0;
+
+test('agy accepts the plugin', { skip: !hasAgy && 'agy is not available' }, (t) => {
+  // A temporary HOME keeps the validator away from the user's ~/.gemini.
+  const home = mkdtempSync(join(tmpdir(), 'agy-home-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const result = spawnSync('agy', ['plugin', 'validate', fileURLToPath(new URL('antigravity', root)), '--strict'], {
+    encoding: 'utf8',
+    env: { ...process.env, HOME: home },
+  });
+  const output = `${result.stdout}${result.stderr}`;
+  assert.equal(result.status, 0, output);
+  assert.match(output, /skills 4 · agents 3/);
+});
