@@ -39,6 +39,9 @@ agy plugin list   # must show the-jedi-path
 - `vader` searches only through shell commands you approve.
 - `vader` asks before each shell command, but a command you approve or have
   allow-listed can still write.
+- An unanswered subagent approval prompt expires after about a minute; the
+  `obiwan` command then fails, or `vader` is left without its diff and the
+  review is BLOCKED.
 - Do not run reviews with `--dangerously-skip-permissions`.
 
 ## Verify

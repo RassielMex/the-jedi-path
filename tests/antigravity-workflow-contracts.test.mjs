@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -144,11 +144,16 @@ test('agents and own skills carry no Claude-only wording', () => {
   }
 });
 
-test('shared skills are symlinks to the root skills', () => {
+test('shared skills are real copies of the root skills', () => {
   for (const name of ['disturbance-in-the-force', 'transmit-to-coruscant']) {
-    const link = new URL(`antigravity/skills/${name}`, root);
-    assert.equal(lstatSync(link).isSymbolicLink(), true, name);
-    assert.equal(realpathSync(link), realpathSync(new URL(`skills/${name}`, root)), name);
+    // The runtime loader skips symlinked skill directories, so these must be copies.
+    // No trailing slash: lstat on "path/" follows a symlink and would hide it.
+    const entry = new URL(`antigravity/skills/${name}`, root);
+    assert.equal(lstatSync(entry).isSymbolicLink(), false, `${name} is not a symlink`);
+    assert.equal(lstatSync(entry).isDirectory(), true, `${name} is a real directory`);
+    assert.equal(readdirSync(entry).join(','), 'SKILL.md', name);
+    const same = readFileSync(new URL(`antigravity/skills/${name}/SKILL.md`, root)).equals(readFileSync(new URL(`skills/${name}/SKILL.md`, root)));
+    assert.equal(same, true, `${name} matches skills/${name}/SKILL.md`);
   }
 });
 
@@ -165,4 +170,17 @@ test('agy accepts the plugin', { skip: !hasAgy && 'agy is not available' }, (t) 
   const output = `${result.stdout}${result.stderr}`;
   assert.equal(result.status, 0, output);
   assert.match(output, /skills 4 · agents 3/);
+});
+
+test('agy loads all four skills', { skip: !hasAgy && 'agy is not available' }, (t) => {
+  const home = mkdtempSync(join(tmpdir(), 'agy-home-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const plugins = join(home, '.gemini', 'config', 'plugins');
+  mkdirSync(plugins, { recursive: true });
+  symlinkSync(fileURLToPath(new URL('antigravity', root)), join(plugins, 'the-jedi-path'));
+  const result = spawnSync('agy', ['plugin', 'list', '--json'], { encoding: 'utf8', env: { ...process.env, HOME: home } });
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  const plugin = JSON.parse(result.stdout).find((p) => p.name === 'the-jedi-path');
+  const skills = [...(plugin?.skills ?? [])].sort().join(',');
+  assert.equal(skills, 'disturbance-in-the-force,the-force-trials,the-jedi-path,transmit-to-coruscant', result.stdout);
 });
