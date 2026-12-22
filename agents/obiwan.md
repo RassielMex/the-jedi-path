@@ -25,6 +25,7 @@ You cannot invoke `vader`; the main thread does. End your work by returning this
 
 ```text
 HANDOFF
+INTENT: <what the change does, and any behavior it deliberately changes or removes>
 SCOPE: <task paths>
 UNTRACKED: <task-owned untracked files, or none>
 RED: <test command and observed failure, or n/a: reason>

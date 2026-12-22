@@ -49,15 +49,20 @@ test('implementation and review producers and consumers share the HANDOFF protoc
   const block = handoff(texts[0]);
   assert.ok(block);
   assert.deepEqual(block.split('\n').slice(1).map(line => line.split(':')[0]),
-    ['SCOPE', 'UNTRACKED', 'RED', 'GREEN', 'CHECKS', 'BROWSER', 'BLOCKED_CHECKS']);
+    ['INTENT', 'SCOPE', 'UNTRACKED', 'RED', 'GREEN', 'CHECKS', 'BROWSER', 'BLOCKED_CHECKS']);
   for (const text of texts.slice(1)) assert.equal(handoff(text), block);
 });
 
-test('planned-work handoffs retain the plan reference needed by an independent reviewer', () => {
+test('Codex obiwan and vader match the Claude prompts', () => {
   const parsed = agents();
-  for (const text of [parsed.obiwan.developer_instructions, read('skills/the-jedi-path/SKILL.md')]) {
-    assert.match(text, /absolute (?:approved )?plan (?:file )?path[^\n]*CHECKS/);
+  for (const name of ['obiwan', 'vader']) {
+    const [, head, body] = readFileSync(join(root, 'agents', `${name}.md`), 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+    assert.equal(parsed[name].developer_instructions.trim() === body.trim(), true, `${name} body`);
+    assert.equal(parsed[name].description === head.match(/^description: (.*)$/m)[1], true, `${name} description`);
   }
+  const plan = read('skills/the-jedi-path/SKILL.md');
+  assert.equal(plan.includes('`vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to `obiwan`.'), true);
+  assert.equal(plan.includes('approved plan path'), false);
 });
 
 test('review contracts retain fresh Yoda input and two-review stopping conditions', () => {
@@ -75,6 +80,7 @@ test('review contracts retain fresh Yoda input and two-review stopping condition
   for (const text of [plan, read('skills/the-force-trials/SKILL.md')]) {
     assert.match(text, /After the second review, make no further changes; unless `vader` approved with no findings/);
     assert.match(text, /any change after a review, including a fix for a minor finding, goes back to `vader`/);
+    assert.match(text, /On `BLOCKED`, fix what `vader` names/);
   }
 });
 

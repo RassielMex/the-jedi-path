@@ -76,9 +76,9 @@ client unable to omit the parent conversation must report Yoda as unavailable.
 The review never claims to exclude project instructions.
 
 Yoda and Vader are instructed to avoid edits. They inherit the parent session's
-permissions; these files do not create a separate read-only sandbox. Vader reads
-only the supplied scope and verification evidence and does not run tests or
-network requests. The main thread handles tests, browser verification and the
+permissions; these files do not create a separate read-only sandbox. Vader reviews
+the supplied scope, reads the code around it and its callers, and does not run
+tests or network requests. The main thread handles tests, browser verification and the
 shared HANDOFF block. Existing review limits and stopping conditions are retained.
 
 For independent implementation packages, use at most three Obiwan instances

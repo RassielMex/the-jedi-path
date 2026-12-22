@@ -30,11 +30,7 @@ const agent = (name) => parse(read(`antigravity/agents/${name}.md`));
 const claudeAgent = (name) => parse(read(`agents/${name}.md`));
 
 const yodaAdded = 'Your only file tool reads a file by its path; you cannot search or list the repository. Say in `UNDERSTANDING` that callers outside the files you read were not checked.';
-const obiwanAdded = 'Include the absolute approved plan path in CHECKS, along with the commands and results, so the independent reviewer can read the approved intent.';
-const vaderAdded = [
-  'For planned work, read the approved plan at the absolute path supplied in CHECKS. If that reference is missing or unreadable, return BLOCKED and request it. Unplanned work is marked `unplanned: no plan` in CHECKS; use the inline test list that follows it and do not ask for a plan.',
-  'Your file tool reads one file by its path and cannot search or list. Use the shell only for `git diff` and, when a finding needs it, read-only `git grep` or `git ls-files`. The user approves each command; if `git diff` is refused, return BLOCKED. Never write or edit a file.',
-];
+const vaderAdded = 'Your file tool reads one file by its path and cannot search or list. Use the shell only for `git diff` and, to find callers or confirm a finding, read-only `git grep` or `git ls-files`. The user approves each command; if `git diff` is refused, return BLOCKED. Never write or edit a file.';
 
 const agents = {
   yoda: {
@@ -85,21 +81,17 @@ test('agents are exactly yoda, obiwan and vader with the planned frontmatter', (
 });
 
 test('agent bodies are the Claude bodies plus the planned paragraphs', () => {
-  for (const [name, added] of [['yoda', yodaAdded], ['obiwan', obiwanAdded]]) {
-    const { body } = agent(name);
-    assert.equal(body.includes(`${added}\n\n`), true, `${name} has its added paragraph`);
-    assert.equal(body.replace(`${added}\n\n`, '') === claudeAgent(name).body, true, `${name} body`);
-  }
-  assert.equal(agent('yoda').body.trim().split('\n\n')[1] === yodaAdded, true, 'yoda paragraph position');
-  assert.equal(agent('obiwan').body.includes(`${obiwanAdded}\n\n\`\`\`text\nHANDOFF`), true, 'obiwan paragraph position');
+  const yoda = agent('yoda').body;
+  assert.equal(yoda.includes(`${yodaAdded}\n\n`), true, 'yoda has its added paragraph');
+  assert.equal(yoda.replace(`${yodaAdded}\n\n`, '') === claudeAgent('yoda').body, true, 'yoda body');
+  assert.equal(yoda.trim().split('\n\n')[1] === yodaAdded, true, 'yoda paragraph position');
+  assert.equal(agent('obiwan').body === claudeAgent('obiwan').body, true, 'obiwan body');
 
   const { body } = agent('vader');
-  for (const paragraph of claudeAgent('vader').body.trim().split(/\n\n+/)) {
-    assert.equal(body.includes(paragraph), true, paragraph.slice(0, 60));
-  }
-  const paragraphs = body.trim().split(/\n\n+/);
+  const paragraphs = body.trim().split('\n\n');
   const at = paragraphs.findIndex((paragraph) => paragraph.startsWith('Review only the supplied scope'));
-  assert.deepEqual(paragraphs.slice(at + 1, at + 3), vaderAdded);
+  assert.equal(paragraphs[at + 1] === vaderAdded, true, 'vader tools paragraph position');
+  assert.equal(body.replace(`${vaderAdded}\n\n`, '') === claudeAgent('vader').body, true, 'vader body');
 });
 
 const skill = (name) => read(`antigravity/skills/${name}/SKILL.md`);
@@ -124,13 +116,21 @@ test('skills keep the UNDERSTANDING comparison and the review bound', () => {
   assert.equal(compare(skill('the-jedi-path')) === line, true);
   for (const name of ownSkills) {
     assert.equal(skill(name).includes('After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed.'), true, name);
+    assert.equal(skill(name).includes('On `BLOCKED`, fix what `vader` names'), true, name);
   }
 });
 
-test('skills say how to run vader and mark unplanned work', () => {
+test('skills say how to run vader', () => {
   for (const name of ownSkills) assert.equal(skill(name).includes(runningVader), true, name);
-  assert.equal(skill('the-force-trials').includes('unplanned: no plan'), true);
-  assert.equal(agent('vader').body.includes('unplanned: no plan'), true);
+  const files = [
+    ...Object.keys(agents).map((name) => `antigravity/agents/${name}.md`),
+    ...ownSkills.map((name) => `antigravity/skills/${name}/SKILL.md`),
+  ];
+  for (const file of files) {
+    const found = read(file).match(/unplanned: no plan|approved plan path/)?.[0] ?? '';
+    assert.equal(found, '', file);
+  }
+  assert.equal(skill('the-jedi-path').includes('`vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to `obiwan`.'), true);
 });
 
 test('agents and own skills carry no Claude-only wording', () => {

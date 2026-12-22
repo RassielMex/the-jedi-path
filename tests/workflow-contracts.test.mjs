@@ -97,13 +97,30 @@ test('tests assert on small values so failing assertions stay cheap', () => {
 test('reviewer is mandatory and read only', () => {
   assert.match(skill, /Final implementation review/i);
   assert.match(skill, /Before declaring the implementation complete, invoke `vader`/i);
-  assert.match(reviewer, /Required final implementation reviewer/i);
+  assert.match(reviewer, /Required final code reviewer/i);
   assert.match(reviewer, /model: fable/i);
   assert.match(reviewer, /^effort: xhigh$/m);
   assert.match(reviewer, /Do not spawn agents, edit files, start servers, run tests, builds, package installation or network requests/i);
   assert.match(reviewer, /VERDICT: APPROVED \| REJECTED \| BLOCKED/);
   assert.match(reviewer, /List every blocker and major finding, then any minor findings, most severe first/);
   assert.doesNotMatch(reviewer, /no more than five findings/i);
+});
+
+test('vader reviews code, not plan compliance', () => {
+  assert.match(reviewer, /## Code checks/);
+  assert.match(reviewer, /\*\*Correctness:\*\*/);
+  assert.match(reviewer, /\*\*Missing guards:\*\*/);
+  assert.match(reviewer, /\*\*Test coverage:\*\*/);
+  assert.match(reviewer, /\*\*Flaky tests:\*\*/);
+  assert.match(reviewer, /Do not judge whether a plan was followed or finished/);
+  assert.match(reviewer, /Return `BLOCKED` only when/);
+  assert.match(reviewer, /the scoped diff is empty/);
+  assert.match(reviewer, /accept it if the reason holds/);
+  assert.match(reviewer, /a failing check, a flaky test, changed behavior with no test/);
+  assert.doesNotMatch(reviewer, /approved plan/);
+  assert.doesNotMatch(reviewer, /inline test list/);
+  assert.doesNotMatch(reviewer, /plan path/);
+  assert.match(skill, /check that the diff covers every planned slice/);
 });
 
 test('obiwan implements supplied plans with Sonnet 5.6 high and hands off to vader', () => {
@@ -135,7 +152,7 @@ const handoffBlock = (text) => text.match(/```text\nHANDOFF\n[\s\S]*?```/)?.[0];
 test('obiwan, both skills and vader share one HANDOFF block', () => {
   const block = handoffBlock(implementer);
   assert.ok(block, 'obiwan defines the HANDOFF block');
-  for (const field of ['SCOPE:', 'UNTRACKED:', 'RED:', 'GREEN:', 'CHECKS:', 'BROWSER:', 'BLOCKED_CHECKS:']) {
+  for (const field of ['INTENT:', 'SCOPE:', 'UNTRACKED:', 'RED:', 'GREEN:', 'CHECKS:', 'BROWSER:', 'BLOCKED_CHECKS:']) {
     assert.ok(block.includes(field), `HANDOFF has ${field}`);
   }
   assert.equal(handoffBlock(skill), block);
@@ -147,7 +164,7 @@ test('main thread runs vader and bounds the review loop', () => {
   assert.match(implementer, /You cannot invoke `vader`/i);
   for (const text of [skill, forceTrials]) {
     assert.match(text, /do not paste the diff/i);
-    assert.match(text, /On `BLOCKED`, supply the missing evidence/);
+    assert.match(text, /On `BLOCKED`, fix what `vader` names \(a missing HANDOFF field, or a diff it cannot read or finds empty\) and invoke `vader` again/);
     assert.match(text, /Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`/);
     assert.match(text, /After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed/);
     assert.match(text, /A change the user directs starts a new count of two reviews/);

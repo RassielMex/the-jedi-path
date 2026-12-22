@@ -16,7 +16,7 @@ It supplements Claude's normal planning process by keeping test-first developmen
 - **Planning guardrails.** Preserve Claude's normal planning process rather than imposing a template or approval workflow.
 - **Test-first behavior changes.** Each plan names the test, expected RED evidence, minimal implementation and GREEN verification.
 - **Browser verification.** Every browser-visible change gets concrete browser checks; plans state why browser checking is N/A when it is not visible.
-- **Required review.** `vader` reviews the completed implementation and evidence before completion is reported.
+- **Required review.** `vader` reviews the changed code for bugs, missing guards, flaky tests and security issues before completion is reported.
 - **Truthful prerequisites.** State missing data, manual login, permissions and blocked checks without guessing.
 
 These are workflow instructions, not a sandbox or a substitute for project-specific validation.
@@ -43,7 +43,7 @@ Upgrading from an older version: remove any old `agents/jedi-reviewer.md` or `ag
 
 `yoda` is a read-only, zero-context plan reviewer on Sonnet 5.6 at high effort, a lite form of the Elephant-Goldfish Model. `the-jedi-path` gives it only the plan file path before presenting a plan, for at most two rounds. Only a bug fix with a proven cause and an obvious change may skip it. It uses `omitClaudeMd`, which needs Claude Code 2.1.271 or later.
 
-`vader` is a Fable, xhigh-effort reviewer required before implementation completion. The main thread invokes it with the shared HANDOFF block; `obiwan` returns that block but cannot invoke `vader` itself. Any change after a `vader` review goes back to `vader`; after the second review the workflow makes no further changes and, unless `vader` approved with no findings, asks the user.
+`vader` is a Fable, xhigh-effort code reviewer required before implementation completion. It does not check the change against the plan; the main thread does that first. The main thread invokes it with the shared HANDOFF block; `obiwan` returns that block but cannot invoke `vader` itself. Any change after a `vader` review goes back to `vader`; after the second review the workflow makes no further changes and, unless `vader` approved with no findings, asks the user.
 
 Restart Claude Code after creating a new skill or agent directory.
 

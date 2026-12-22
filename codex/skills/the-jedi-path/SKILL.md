@@ -57,8 +57,6 @@ Compare `UNDERSTANDING` with the intended plan. A misunderstanding cannot be con
 
 Identify `obiwan` as the implementer for the approved plan. `obiwan` follows the planned RED → GREEN slices, scoped verification, and applicable browser checks; retain the evidence it needs for the final review. Planning remains planning: do not begin implementation while producing the plan.
 
-Include the absolute approved plan path in CHECKS so a fresh `vader` can read it and compare the implementation with the approved intent. Keep that plan file accessible until final review finishes.
-
 ## Parallel implementation
 
 When slices are independent, group them into work packages that share no files, including tests, fixtures, lockfiles and generated files. List each package's slices and owned files in the plan. Run any package installs the plan needs before launching packages. Give each package its own `obiwan` and launch independent packages together, at most three at once and within the client's available agent capacity. Each instance's prompt names its package, its slices and the files it owns; the Codex agent task name identifies the package. A package that shares a file with another, or needs another's result, runs after it.
@@ -67,10 +65,11 @@ When all packages return, run the full test suite, applicable broader checks and
 
 ## Final implementation review
 
-Before declaring the implementation complete, invoke `vader` from the main thread; `obiwan` cannot. Pass the HANDOFF block that `obiwan` returns. Do not paste the diff: `vader` reads it with git.
+Before declaring the implementation complete, invoke `vader` from the main thread; `obiwan` cannot. Pass the HANDOFF block that `obiwan` returns. Do not paste the diff: `vader` reads it with git. `vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to `obiwan`.
 
 ```text
 HANDOFF
+INTENT: <what the change does, and any behavior it deliberately changes or removes>
 SCOPE: <task paths>
 UNTRACKED: <task-owned untracked files, or none>
 RED: <test command and observed failure, or n/a: reason>
@@ -80,6 +79,6 @@ BROWSER: <result, or n/a: reason>
 BLOCKED_CHECKS: <blocked check and blocker, or none>
 ```
 
-On `REJECTED`, send the findings back to `obiwan`, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, supply the missing evidence and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews.
+On `REJECTED`, send the findings back to `obiwan`, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, fix what `vader` names (a missing HANDOFF field, or a diff it cannot read or finds empty) and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews.
 
 If a required check is blocked by login, data, or permissions, report that truthfully rather than claiming verification.

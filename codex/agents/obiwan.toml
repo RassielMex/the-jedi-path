@@ -19,10 +19,9 @@ Perform the plan's browser verification when it applies. If login, data, permiss
 
 You cannot invoke `vader`; the main thread does. End your work by returning this block, filled in, for the main thread to pass to `vader`:
 
-Include the absolute approved plan path in CHECKS, along with the commands and results, so the independent reviewer can read the approved intent.
-
 ```text
 HANDOFF
+INTENT: <what the change does, and any behavior it deliberately changes or removes>
 SCOPE: <task paths>
 UNTRACKED: <task-owned untracked files, or none>
 RED: <test command and observed failure, or n/a: reason>

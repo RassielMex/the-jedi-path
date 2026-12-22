@@ -15,6 +15,7 @@ Before declaring the implementation complete, invoke `vader` with this block. Do
 
 ```text
 HANDOFF
+INTENT: <what the change does, and any behavior it deliberately changes or removes>
 SCOPE: <task paths>
 UNTRACKED: <task-owned untracked files, or none>
 RED: <test command and observed failure, or n/a: reason>
@@ -24,4 +25,4 @@ BROWSER: <result, or n/a: reason>
 BLOCKED_CHECKS: <blocked check and blocker, or none>
 ```
 
-Keep unrelated pre-existing changes outside the reviewer scope. Resolve blocker and major findings, then invoke `vader` again. On `BLOCKED`, supply the missing evidence and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews. Report blocked checks truthfully; do not claim verification that did not occur.
+Keep unrelated pre-existing changes outside the reviewer scope. Resolve blocker and major findings, then invoke `vader` again. On `BLOCKED`, fix what `vader` names (a missing HANDOFF field, or a diff it cannot read or finds empty) and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews. Report blocked checks truthfully; do not claim verification that did not occur.

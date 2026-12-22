@@ -8,7 +8,7 @@ edition.
 | --- | --- | --- |
 | `yoda` | Plan review | `pro` |
 | `obiwan` | Implementation | `flash` |
-| `vader` | Final review | `pro` |
+| `vader` | Final code and security review | `pro` |
 
 On 2026-12-21 a `pro` subagent ran on Gemini Helium (XHigh) and a `flash` one on
 Gemini Hydrogen (High). That mapping may change. Choose a Gemini model for the
