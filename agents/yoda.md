@@ -2,7 +2,7 @@
 name: yoda
 description: Zero-context plan reviewer for the-jedi-path. Use before presenting an implementation plan, unless the-jedi-path allows skipping it; give it only the plan file path.
 tools: Read, Glob, Grep
-model: sonnet
+model: claude-sonnet-5-6
 effort: high
 omitClaudeMd: true
 color: green

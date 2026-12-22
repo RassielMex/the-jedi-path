@@ -9,7 +9,7 @@ For Antigravity, use the separate [Antigravity edition](antigravity/README.md).
 
 It supplements Claude's normal planning process by keeping test-first development, browser verification, and final review in context. It does not prescribe the plan's structure. Every implementation requires a final review by `vader` before the work can be declared complete.
 
-`the-force-trials` provides the same final-review handoff for implementation work completed without a prior plan. It does not add planning requirements retroactively. `obiwan` implements approved plans using Sonnet at high effort. Independent work packages that share no files can run in up to three parallel `obiwan` instances, followed by one `vader` review.
+`the-force-trials` provides the same final-review handoff for implementation work completed without a prior plan. It does not add planning requirements retroactively. `obiwan` implements approved plans using Sonnet 5.6 at high effort. Independent work packages that share no files can run in up to three parallel `obiwan` instances, followed by one `vader` review.
 
 ## Principles
 
@@ -41,7 +41,7 @@ Upgrading from an older version: remove any old `agents/jedi-reviewer.md` or `ag
 
 `transmit-to-coruscant` writes Conventional Commits messages without co-author trailers.
 
-`yoda` is a read-only, zero-context plan reviewer on Sonnet at high effort, a lite form of the Elephant-Goldfish Model. `the-jedi-path` gives it only the plan file path before presenting a plan, for at most two rounds. Only a bug fix with a proven cause and an obvious change may skip it. It uses `omitClaudeMd`, which needs Claude Code 2.1.271 or later.
+`yoda` is a read-only, zero-context plan reviewer on Sonnet 5.6 at high effort, a lite form of the Elephant-Goldfish Model. `the-jedi-path` gives it only the plan file path before presenting a plan, for at most two rounds. Only a bug fix with a proven cause and an obvious change may skip it. It uses `omitClaudeMd`, which needs Claude Code 2.1.271 or later.
 
 `vader` is a Fable, xhigh-effort reviewer required before implementation completion. The main thread invokes it with the shared HANDOFF block; `obiwan` returns that block but cannot invoke `vader` itself. Any change after a `vader` review goes back to `vader`; after the second review the workflow makes no further changes and, unless `vader` approved with no findings, asks the user.
 

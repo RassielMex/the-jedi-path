@@ -44,7 +44,7 @@ test('yoda is a read-only, zero-context plan reviewer', () => {
   const yoda = readFileSync(new URL('agents/yoda.md', root), 'utf8');
   assert.match(yoda, /^name: yoda$/m);
   assert.match(yoda, /^tools: Read, Glob, Grep$/m);
-  assert.match(yoda, /^model: sonnet$/m);
+  assert.match(yoda, /^model: claude-sonnet-5-6$/m);
   assert.match(yoda, /^effort: high$/m);
   assert.match(yoda, /^omitClaudeMd: true$/m);
   assert.match(yoda, /UNDERSTANDING:/);
@@ -106,9 +106,9 @@ test('reviewer is mandatory and read only', () => {
   assert.doesNotMatch(reviewer, /no more than five findings/i);
 });
 
-test('obiwan implements supplied plans with Sonnet high and hands off to vader', () => {
+test('obiwan implements supplied plans with Sonnet 5.6 high and hands off to vader', () => {
   assert.match(implementer, /name: obiwan/i);
-  assert.match(implementer, /model: sonnet/i);
+  assert.match(implementer, /^model: claude-sonnet-5-6$/m);
   assert.match(implementer, /effort: high/i);
   assert.match(implementer, /RED/i);
   assert.match(implementer, /GREEN/i);

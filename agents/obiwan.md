@@ -2,7 +2,7 @@
 name: obiwan
 description: Implements an approved software-change plan using test-first development, scoped verification, and a required Vader review handoff.
 tools: Read, Glob, Grep, Edit, Write, Bash
-model: sonnet
+model: claude-sonnet-5-6
 effort: high
 color: green
 ---
