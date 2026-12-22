@@ -9,7 +9,11 @@ Use this skill after implementation work completed without a prior implementatio
 
 ## Codex reviewer invocation
 
-Invoke the named Codex custom agent `vader`, using its TOML definition in `${CODEX_HOME:-~/.codex}/agents/`. Apply its `developer_instructions`, `model`, and `model_reasoning_effort`. If the client exposes only generic delegation, read that file and start a fresh subagent with those instructions and explicit model and effort; map effort to the client's supported parameter. Do not silently inherit different settings. If delegation or the configured model is unavailable, report the review as blocked and leave completion unapproved; do not impersonate Vader in the main thread.
+Invoke the named Codex custom agent `vader`, using its TOML definition in `${CODEX_HOME:-~/.codex}/agents/`. Apply its `developer_instructions`, `model`, and `model_reasoning_effort`.
+
+Prefer the client's native custom-agent selector. If a native spawn fails because the named type is unavailable (`agent type is currently not available`), retry once with the default agent even when the role is listed. Do not retry unrelated errors. If the client exposes only generic delegation, use the default agent directly.
+
+For either generic route, read the matching TOML and spawn with `agent_type: "default"`, `fork_turns: "none"`, explicit `model` and `reasoning_effort` from `model_reasoning_effort`, or the client's equivalents. Supply the full `developer_instructions` separately from the same task input. If only one message field exists, label the two parts. If delegation fails or cannot preserve these settings and fresh context, report the review as blocked and leave completion unapproved; do not impersonate Vader in the main thread.
 
 ## Final implementation review
 

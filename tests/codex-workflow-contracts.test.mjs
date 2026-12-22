@@ -84,6 +84,28 @@ test('review contracts retain fresh Yoda input and two-review stopping condition
   }
 });
 
+test('Codex delegation retries unavailable named agent types with a fresh generic agent', () => {
+  const plan = read('skills/the-jedi-path/SKILL.md');
+  const trials = read('skills/the-force-trials/SKILL.md');
+  for (const [text, roles] of [[plan, ['palpatine', 'yoda', 'obiwan', 'vader']], [trials, ['vader']]]) {
+    assert.match(text, /native custom-agent selector/);
+    assert.match(text, /only generic delegation/);
+    assert.match(text, /named type is unavailable/);
+    assert.match(text, /even when the role is listed/);
+    assert.match(text, /retry once/);
+    assert.match(text, /default agent/);
+    assert.match(text, /fork_turns: "none"/);
+    assert.match(text, /matching TOML/);
+    assert.match(text, /developer_instructions/);
+    assert.match(text, /reasoning_effort/);
+    assert.match(text, /same task input/);
+    for (const role of roles) assert.match(text, new RegExp(`\\b${role}\\b`));
+    assert.match(text, /Do not retry unrelated errors/);
+    assert.match(text, /agent_type: "default"/);
+    assert.match(text, /report the (required agent as unavailable|review as blocked)/);
+  }
+});
+
 test('Codex evaluation cases have distinct IDs and the original scenario coverage', () => {
   for (const file of ['evals.json', 'the-force-trials-evals.json']) {
     const original = JSON.parse(readFileSync(join(root, 'evals', file), 'utf8'));

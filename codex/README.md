@@ -58,10 +58,11 @@ package manager, branch name or browser provider.
 
 ## Delegation and review boundaries
 
-Use the named custom agents with their configured models and effort. If a client
-exposes only generic delegation, the review skills explain how to apply the TOML
-role instructions and explicit model settings. Missing delegation or models must
-be reported rather than replaced by a main-thread review.
+Prefer named custom agents. Some clients list a role but reject its launch with
+`agent type is currently not available`. In that case, retry once with a fresh
+default agent using the same TOML instructions, model, effort and task. Clients
+with only generic delegation use that route directly. Report missing delegation
+or models to the user.
 
 The main thread gives Palpatine the task, settled decisions, relevant repository
 context and an output plan path. Palpatine can write that plan file and inspect
