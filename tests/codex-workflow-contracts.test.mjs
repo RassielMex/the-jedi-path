@@ -49,7 +49,7 @@ test('implementation and review producers and consumers share the HANDOFF protoc
   const block = handoff(texts[0]);
   assert.ok(block);
   assert.deepEqual(block.split('\n').slice(1).map(line => line.split(':')[0]),
-    ['INTENT', 'SCOPE', 'UNTRACKED', 'RED', 'GREEN', 'CHECKS', 'BROWSER', 'BLOCKED_CHECKS']);
+    ['INTENT', 'SCOPE', 'UNTRACKED', 'RED', 'GREEN', 'CHECKS', 'RUNTIME', 'BLOCKED_CHECKS']);
   for (const text of texts.slice(1)) assert.equal(handoff(text), block);
 });
 
@@ -113,6 +113,45 @@ test('Codex evaluation cases have distinct IDs and the original scenario coverag
     assert.deepEqual(adapted.evals.map(e => e.id), original.evals.map(e => e.id));
     assert.equal(new Set(adapted.evals.map(e => e.id)).size, adapted.evals.length);
     assert.doesNotMatch(JSON.stringify(adapted), /Claude|Fable|Sonnet/);
+  }
+});
+
+test('Codex runtime verification contracts and eval IDs hold without tomllib', () => {
+  const palpatine = read('agents/palpatine.toml');
+  assert.match(palpatine, /applicable runtime checks/);
+  assert.match(palpatine, /why runtime verification does not apply/);
+  assert.doesNotMatch(palpatine, /applicable browser checks|why browser verification does not apply/);
+
+  const texts = [
+    read('agents/obiwan.toml'),
+    read('agents/vader.toml'),
+    read('skills/the-jedi-path/SKILL.md'),
+    read('skills/the-force-trials/SKILL.md'),
+  ];
+  const block = handoff(texts[0]);
+  assert.ok(block, 'obiwan.toml defines the HANDOFF block');
+  assert.match(block, /^RUNTIME:/m);
+  assert.doesNotMatch(block, /^BROWSER:/m);
+  for (const text of texts.slice(1)) {
+    assert.equal(handoff(text) === block, true);
+  }
+
+  const plan = read('skills/the-jedi-path/SKILL.md');
+  assert.match(plan, /## Runtime verification/);
+  assert.match(plan, /CHECKS and RUNTIME/);
+  assert.doesNotMatch(plan, /## Browser verification|\bBROWSER:|CHECKS and BROWSER/);
+
+  assert.equal(
+    read('skills/disturbance-in-the-force/SKILL.md') === readFileSync(join(root, 'skills/disturbance-in-the-force/SKILL.md'), 'utf8'),
+    true,
+    'disturbance-in-the-force matches skills/disturbance-in-the-force/SKILL.md',
+  );
+
+  for (const raw of [readFileSync(join(root, 'evals/evals.json'), 'utf8'), read('evals/evals.json')]) {
+    const ids = JSON.parse(raw).evals.map(e => e.id);
+    assert.ok(ids.includes('runtime-visible-change'));
+    assert.ok(ids.includes('non-web-surface-change'));
+    assert.equal(ids.includes('browser-visible-change'), false);
   }
 });
 

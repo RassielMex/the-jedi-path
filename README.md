@@ -7,7 +7,7 @@ installation instructions and native TOML agent definitions.
 
 For Antigravity, use the separate [Antigravity edition](antigravity/README.md).
 
-It supplements Claude's normal planning process by keeping test-first development, browser verification, and final review in context. It does not prescribe the plan's structure. Every implementation requires a final review by `vader` before the work can be declared complete.
+It supplements Claude's normal planning process by keeping test-first development, runtime verification, and final review in context. It does not prescribe the plan's structure. Every implementation requires a final review by `vader` before the work can be declared complete.
 
 `the-force-trials` provides the same final-review handoff for implementation work completed without a prior plan. It does not add planning requirements retroactively. `obiwan` implements approved plans using Sonnet 5.6 at high effort. Independent work packages that share no files can run in up to three parallel `obiwan` instances, followed by one `vader` review.
 
@@ -15,7 +15,7 @@ It supplements Claude's normal planning process by keeping test-first developmen
 
 - **Planning guardrails.** Preserve Claude's normal planning process rather than imposing a template or approval workflow.
 - **Test-first behavior changes.** Each plan names the test, expected RED evidence, minimal implementation and GREEN verification.
-- **Browser verification.** Every browser-visible change gets concrete browser checks; plans state why browser checking is N/A when it is not visible.
+- **Runtime verification.** Every user-facing or runtime-observable change (web browser, mobile simulator/device, desktop/TUI app, CLI, or live service) gets concrete runtime checks; plans state why runtime checking is N/A when automated tests fully cover the change.
 - **Required review.** `vader` reviews the changed code for bugs, missing guards, flaky tests and security issues before completion is reported.
 - **Truthful prerequisites.** State missing data, manual login, permissions and blocked checks without guessing.
 
@@ -56,4 +56,4 @@ claude plugin validate agents
 
 ## Runtime prerequisites
 
-Keep project-specific commands in the target project's `CLAUDE.md`: targeted tests, full tests, typecheck, lint, build, dev server and browser provider. The skill never assumes Node, npm, a `main` branch or a browser integration.
+Keep project-specific commands in the target project's `CLAUDE.md`: targeted tests, full tests, typecheck, lint, build, and runtime or device checks (such as dev servers, browser providers, simulators/devices, or CLI entry points). The skill never assumes Node, npm, a `main` branch, or a specific runtime or browser integration.

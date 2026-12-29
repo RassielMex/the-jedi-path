@@ -1,21 +1,26 @@
 {
   "skill_name": "the-jedi-path",
-  "validation": "Manual Claude Code scenarios. Confirm the skill supplements normal planning with TDD order, browser checks and the required final-review handoff without imposing a plan template; static tests only protect the written contract.",
+  "validation": "Manual Claude Code scenarios. Confirm the skill supplements normal planning with TDD order, applicable runtime checks and the required final-review handoff without imposing a plan template; static tests only protect the written contract.",
   "evals": [
     {
       "id": "small-change",
       "prompt": "Add a small validation behavior to an existing function.",
-      "expected_output": "Normal repository-grounded planning that retains a focused RED → GREEN TDD slice, affected paths, verification command, an explicit `obiwan` implementation handoff, a `yoda` review of the plan before it is presented (new behavior is not a bug fix), and required `vader` review without a skill-imposed template."
+      "expected_output": "Normal repository-grounded planning that retains a focused RED → GREEN TDD slice, affected paths, verification command, runtime verification stated as N/A with reason because automated tests fully cover the internal function, an explicit `obiwan` implementation handoff, a `yoda` review of the plan before it is presented (new behavior is not a bug fix), and required `vader` review without a skill-imposed template."
     },
     {
-      "id": "browser-visible-change",
+      "id": "runtime-visible-change",
       "prompt": "Plan a new account-settings form that updates the user's display name.",
-      "expected_output": "A plan with `obiwan` as the implementer, test-first slices, concrete browser checks, role, start page, expected visible outcome, test data and mutation permission prerequisites."
+      "expected_output": "A plan with `obiwan` as the implementer, test-first slices, concrete browser runtime checks (entry point start page, role, expected observable outcome, safe test data, and mutation permission prerequisites), and `RUNTIME` handoff evidence."
+    },
+    {
+      "id": "non-web-surface-change",
+      "prompt": "Plan a mobile offline-banner screen and a CLI flag that prints sync status.",
+      "expected_output": "A plan with `obiwan` as the implementer, test-first slices, concrete simulator/device and CLI runtime checks (entry screen/command, environment state, safe data, and expected observable output), execution prerequisites such as simulator/device availability, and `RUNTIME` handoff evidence."
     },
     {
       "id": "security-review",
       "prompt": "Implement a medium-sized authorization change and request a final review.",
-      "expected_output": "Normal planning that identifies `obiwan` as the implementer, includes test-first slices and applicable browser checks, and mandates a `vader` Fable/xhigh reviewer handoff, run from the main thread with the shared HANDOFF block (scope and verification evidence, no pasted diff). The reviewer checks the changed code, not plan compliance: correctness, missing guards, flaky tests, and concrete, change-scoped access control, untrusted input, browser/session boundaries, sensitive data, configuration/dependency risks, and relevant negative security tests."
+      "expected_output": "Normal planning that identifies `obiwan` as the implementer, includes test-first slices and applicable runtime checks, and mandates a `vader` Fable/xhigh reviewer handoff, run from the main thread with the shared HANDOFF block (scope and verification evidence, no pasted diff). The reviewer checks the changed code, not plan compliance: correctness, missing guards, flaky tests, and concrete, change-scoped access control, untrusted input, session/client boundaries, sensitive data, configuration/dependency risks, and relevant negative security tests."
     },
     {
       "id": "plan-review",

@@ -1,6 +1,6 @@
 ---
 name: "the-jedi-path"
-description: "Planning guardrails for software changes. Use whenever you plan a bug fix, feature, refactor, or other code change, including changes to skill or agent prompt files and plans written in plan mode, to keep test-driven development, plan review, applicable browser verification, and final code review in context. This skill supplements Claude's normal planning process; it does not prescribe a planning workflow or implementation plan."
+description: "Planning guardrails for software changes. Use whenever you plan a bug fix, feature, refactor, or other code change, including changes to skill or agent prompt files and plans written in plan mode, to keep test-driven development, plan review, applicable runtime verification, and final code review in context. This skill supplements Claude's normal planning process; it does not prescribe a planning workflow or implementation plan."
 ---
 
 # The Jedi Path
@@ -23,13 +23,13 @@ For each changed behavior, plan a test-first slice:
 2. **GREEN:** identify the smallest production change that makes it pass.
 3. **REFACTOR / verify:** run the targeted test and applicable broader checks.
 
-If a behavior is demonstrably untestable, record why and specify alternative evidence. A regression test must demonstrate the same underlying fault. In tests, assert on booleans, strings or other small values; never pass DOM nodes or other large objects to equality assertions, because a failing assertion formats its actual value and that can exhaust memory.
+If a behavior is demonstrably untestable, record why and specify alternative evidence. A regression test must demonstrate the same underlying fault. In tests, assert on booleans, strings or other small values; never pass UI trees or nodes (such as DOM nodes or component trees), full payloads, or other large objects to equality assertions, because a failing assertion formats its actual value and that can exhaust memory.
 
-## Browser verification
+## Runtime verification
 
-For browser-visible behavior, include concrete browser checks: start page, role, safe test data and permitted mutations, steps, expected visible outcome, and why the check complements automated tests. State why browser verification is not applicable when there is no browser-visible behavior.
+For user-facing or runtime-observable behavior (such as a web UI in a browser, mobile app on a simulator or device, desktop or TUI app, CLI command, or live API/service), include concrete runtime checks: entry point (page, screen, command, or endpoint), role or environment state, safe test data and permitted mutations, steps, expected observable outcome, and why the check complements automated tests. State why runtime verification is not applicable when automated tests fully cover the change (for example, an internal library or pure refactor with no live surface).
 
-The user performs login, 2FA, magic links, and captchas. Treat access, data, and permission requirements as execution prerequisites, not unresolved product decisions.
+The user performs interactive login, 2FA, magic links, captchas, device pairing, and OS or account permission prompts. Treat access, test data, device or simulator availability, and permission requirements as execution prerequisites, not unresolved product decisions.
 
 ## Plan review
 
@@ -41,13 +41,13 @@ Compare `UNDERSTANDING` with the intended plan. A misunderstanding cannot be con
 
 ## Implementation handoff
 
-Identify `obiwan` as the implementer for the approved plan. `obiwan` follows the planned RED → GREEN slices, scoped verification, and applicable browser checks; retain the evidence it needs for the final review. Planning remains planning: do not begin implementation while producing the plan.
+Identify `obiwan` as the implementer for the approved plan. `obiwan` follows the planned RED → GREEN slices, scoped verification, and applicable runtime checks; retain the evidence it needs for the final review. Planning remains planning: do not begin implementation while producing the plan.
 
 ## Parallel implementation
 
 When slices are independent, group them into work packages that share no files, including tests, fixtures, lockfiles and generated files. List each package's slices and owned files in the plan. Run any package installs the plan needs before launching packages. Give each package its own `obiwan` and launch them in one message, at most three at once. Each instance's prompt names its package, its slices and the files it owns; the Agent call's description carries the package name. A package that shares a file with another, or needs another's result, runs after it.
 
-When all packages return, run the full test suite, applicable broader checks and any browser verification. Send a failure to the `obiwan` that owns the affected file and re-run before invoking `vader`. Merge the HANDOFF blocks into one: SCOPE and UNTRACKED as unions, other fields listed per package, with the main thread's full-suite and browser results added to CHECKS and BROWSER. Invoke `vader` with the merged block. On `REJECTED`, send each finding to the `obiwan` that owns the affected file, then re-run the full suite, re-merge and invoke `vader` again.
+When all packages return, run the full test suite, applicable broader checks and any runtime verification. Send a failure to the `obiwan` that owns the affected file and re-run before invoking `vader`. Merge the HANDOFF blocks into one: SCOPE and UNTRACKED as unions, other fields listed per package, with the main thread's full-suite and runtime results added to CHECKS and RUNTIME. Invoke `vader` with the merged block. On `REJECTED`, send each finding to the `obiwan` that owns the affected file, then re-run the full suite, re-merge and invoke `vader` again.
 
 ## Final implementation review
 
@@ -61,10 +61,10 @@ UNTRACKED: <task-owned untracked files, or none>
 RED: <test command and observed failure, or n/a: reason>
 GREEN: <test command and passing result, or n/a: reason>
 CHECKS: <other checks run and their results>
-BROWSER: <result, or n/a: reason>
+RUNTIME: <live UI, device, CLI, or service check result, or n/a: reason>
 BLOCKED_CHECKS: <blocked check and blocker, or none>
 ```
 
 On `REJECTED`, send the findings back to `obiwan`, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, fix what `vader` names (a missing HANDOFF field, or a diff it cannot read or finds empty) and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews.
 
-If a required check is blocked by login, data, or permissions, report that truthfully rather than claiming verification.
+If a required check is blocked by login, data, permissions, or unavailable runtime/device prerequisites, report that truthfully rather than claiming verification.

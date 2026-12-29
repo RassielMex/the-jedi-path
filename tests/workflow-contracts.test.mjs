@@ -23,10 +23,12 @@ test('guardrails require a RED then GREEN sequence for changed behavior', () => 
   assert.match(skill, /expected failure/i);
 });
 
-test('guardrails require browser verification or an explicit reason', () => {
-  assert.match(skill, /## Browser verification/);
-  assert.match(skill, /State why browser verification is not applicable/i);
+test('guardrails require runtime verification or an explicit reason', () => {
+  assert.match(skill, /## Runtime verification/);
+  assert.match(skill, /web UI in a browser, mobile app on a simulator or device, desktop or TUI app, CLI command, or live API\/service/i);
+  assert.match(skill, /State why runtime verification is not applicable/i);
   assert.match(skill, /execution prerequisites/i);
+  assert.doesNotMatch(skill, /## Browser verification/);
 });
 
 test('guardrails retain security and evidence concerns', () => {
@@ -74,10 +76,10 @@ test('independent packages run in parallel obiwan instances with one vader revie
   assert.match(skill, /Run any package installs the plan needs before launching packages/);
   assert.match(skill, /Each instance's prompt names its package, its slices and the files it owns; the Agent call's description carries the package name/);
   assert.match(skill, /at most three at once/i);
-  assert.match(skill, /run the full test suite, applicable broader checks and any browser verification/);
+  assert.match(skill, /run the full test suite, applicable broader checks and any runtime verification/);
   assert.match(skill, /Send a failure to the `obiwan` that owns the affected file and re-run before invoking `vader`/);
-  assert.match(skill, /other fields listed per package, with the main thread's full-suite and browser results added to CHECKS and BROWSER/);
-  assert.match(implementer, /leave the full suite, repository-wide formatters, package installs and browser verification to the main thread/);
+  assert.match(skill, /other fields listed per package, with the main thread's full-suite and runtime results added to CHECKS and RUNTIME/);
+  assert.match(implementer, /leave the full suite, repository-wide formatters, package installs and runtime verification to the main thread/);
   assert.match(skill, /Invoke `vader` with the merged block/);
   assert.match(skill, /send each finding to the `obiwan` that owns the affected file, then re-run the full suite, re-merge and invoke `vader` again/);
   assert.match(implementer, /When your prompt assigns you a work package, other `obiwan` instances may be working in the same tree/);
@@ -89,9 +91,9 @@ test('independent packages run in parallel obiwan instances with one vader revie
 
 test('tests assert on small values so failing assertions stay cheap', () => {
   for (const text of [implementer, skill, debug]) {
-    assert.match(text, /never pass DOM nodes or other large objects to equality assertions/i);
+    assert.match(text, /never pass UI trees or nodes \(such as DOM nodes or component trees\), full payloads, or other large objects to equality assertions/i);
   }
-  assert.match(reviewer, /equality assertions on DOM nodes or other large objects as MAJOR/);
+  assert.match(reviewer, /equality assertions on UI trees or nodes \(such as DOM nodes or component trees\), full payloads, or other large objects as MAJOR/);
 });
 
 test('reviewer is mandatory and read only', () => {
@@ -152,9 +154,10 @@ const handoffBlock = (text) => text.match(/```text\nHANDOFF\n[\s\S]*?```/)?.[0];
 test('obiwan, both skills and vader share one HANDOFF block', () => {
   const block = handoffBlock(implementer);
   assert.ok(block, 'obiwan defines the HANDOFF block');
-  for (const field of ['INTENT:', 'SCOPE:', 'UNTRACKED:', 'RED:', 'GREEN:', 'CHECKS:', 'BROWSER:', 'BLOCKED_CHECKS:']) {
+  for (const field of ['INTENT:', 'SCOPE:', 'UNTRACKED:', 'RED:', 'GREEN:', 'CHECKS:', 'RUNTIME:', 'BLOCKED_CHECKS:']) {
     assert.ok(block.includes(field), `HANDOFF has ${field}`);
   }
+  assert.ok(!block.includes('BROWSER:'), 'HANDOFF does not define BROWSER:');
   assert.equal(handoffBlock(skill), block);
   assert.equal(handoffBlock(forceTrials), block);
   assert.equal(handoffBlock(reviewer), block);
@@ -183,9 +186,13 @@ test('reviewer performs concrete, scope-limited security checks', () => {
   assert.match(reviewer, /concrete, evidenced risk/i);
   assert.match(reviewer, /Access control:/);
   assert.match(reviewer, /Untrusted input:/);
-  assert.match(reviewer, /Sessions and browser boundaries:/);
+  assert.match(reviewer, /command, or template injection/);
+  assert.match(reviewer, /deep links, URL schemes or IPC messages/);
+  assert.match(reviewer, /Sessions and client boundaries:/);
+  assert.match(reviewer, /keychain\/keystore/);
   assert.match(reviewer, /Sensitive data:/);
   assert.match(reviewer, /Configuration and dependencies:/);
+  assert.match(reviewer, /entitlement, or OS\/app permission/);
   assert.match(reviewer, /Security regression coverage:/);
   assert.match(reviewer, /do not speculate or request secrets/i);
 });
@@ -194,6 +201,10 @@ test('debug skill reproduces and proves causes before planning a fix', () => {
   assert.match(debug, /Do not change production code or keep test changes/i);
   assert.match(debug, /A throwaway reproduction test is allowed/i);
   assert.match(debug, /Reproduce before diagnosing/i);
+  assert.match(debug, /local command, function call, or service request/);
+  assert.match(debug, /target runtime or UI \(such as a browser, mobile simulator\/device, desktop or TUI app, or CLI\)/);
+  assert.match(debug, /entry point \(page, screen, command, or endpoint\)/);
+  assert.doesNotMatch(debug, /For browser reproduction, identify the start page/);
   assert.match(debug, /one hypothesis at a time/i);
   assert.match(debug, /A plausible reading of code is not root-cause evidence/i);
   assert.match(debug, /Do not propose a fix on a hunch/i);

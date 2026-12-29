@@ -27,7 +27,7 @@ UNTRACKED: <task-owned untracked files, or none>
 RED: <test command and observed failure, or n/a: reason>
 GREEN: <test command and passing result, or n/a: reason>
 CHECKS: <other checks run and their results>
-BROWSER: <result, or n/a: reason>
+RUNTIME: <live UI, device, CLI, or service check result, or n/a: reason>
 BLOCKED_CHECKS: <blocked check and blocker, or none>
 ```
 

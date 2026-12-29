@@ -13,7 +13,7 @@ Record only facts:
 
 - actual behavior, including exact error text;
 - expected behavior;
-- affected environment, version or commit, role, data and browser where relevant;
+- affected environment, version or commit, platform/OS or device, runtime, client or browser, role, and data where relevant;
 - last known good version and frequency, if known.
 
 Read project instructions, related code, recent changes and existing tests before asking questions. Ask only for missing reproduction steps, safe test data, relevant redacted logs or environment details. Never request credentials, tokens or one-time codes.
@@ -24,13 +24,13 @@ Find the smallest safe reproduction. Prefer, in order:
 
 1. an existing failing test or CI result;
 2. a focused unit or integration test;
-3. a local request with the reported input;
-4. a browser walkthrough for a user-visible bug;
-5. documented environment differences such as a production build, locale, feature flag or data shape.
+3. a local command, function call, or service request with the reported input;
+4. an interactive walkthrough in the target runtime or UI (such as a browser, mobile simulator/device, desktop or TUI app, or CLI) for a user-visible bug;
+5. documented environment differences such as a production or release build, OS or device target, locale, feature flag, or data shape.
 
-A reproduction is accepted only when it shows the reported symptom, not a merely similar failure. In a reproduction test, assert on booleans, strings or other small values; never pass DOM nodes or other large objects to equality assertions, because a failing assertion formats its actual value and that can exhaust memory. For intermittent bugs, state the observed failure count and total attempts. Keep the symptom, reproduction, evidence, hypotheses, and conclusion in the active conversation. Do not create a Markdown debug record or other artifact unless the user asks for one.
+A reproduction is accepted only when it shows the reported symptom, not a merely similar failure. In a reproduction test, assert on booleans, strings or other small values; never pass UI trees or nodes (such as DOM nodes or component trees), full payloads, or other large objects to equality assertions, because a failing assertion formats its actual value and that can exhaust memory. For intermittent bugs, state the observed failure count and total attempts. Keep the symptom, reproduction, evidence, hypotheses, and conclusion in the active conversation. Do not create a Markdown debug record or other artifact unless the user asks for one.
 
-For browser reproduction, identify the start page, role, required data and each allowed mutation. The user performs login, 2FA, magic links and captchas. Stop and report a blocked reproduction when those prerequisites are unavailable.
+For interactive or live-surface reproduction (browser, simulator/device, desktop app, CLI, or live service), identify the entry point (page, screen, command, or endpoint), role or environment state, required data, and each allowed mutation. The user performs interactive login, 2FA, magic links, captchas, device pairing, and OS or account permission prompts. Stop and report a blocked reproduction when those prerequisites, devices, or runtimes are unavailable.
 
 ## 3. Prove the root cause
 

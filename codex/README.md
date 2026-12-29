@@ -52,9 +52,10 @@ Codex CLI 0.177.4; static tests alone do not establish runtime discovery.
 For example: “Use $the-jedi-path to plan a validation change.” The skills remain
 available for normal automatic selection as well as explicit invocation.
 
-Keep project-specific test, lint, typecheck, build, development-server and browser
-commands in the target project's `AGENTS.md`. The skills do not assume a language,
-package manager, branch name or browser provider.
+Keep project-specific test, lint, typecheck, build, and runtime verification
+commands (such as dev servers, browser providers, simulators/devices, or CLI entry
+points) in the target project's `AGENTS.md`. The skills do not assume a language,
+package manager, branch name, or specific runtime or browser provider.
 
 ## Delegation and review boundaries
 
@@ -79,8 +80,10 @@ The review never claims to exclude project instructions.
 Yoda and Vader are instructed to avoid edits. They inherit the parent session's
 permissions; these files do not create a separate read-only sandbox. Vader reviews
 the supplied scope, reads the code around it and its callers, and does not run
-tests or network requests. The main thread handles tests, browser verification and the
-shared HANDOFF block. Existing review limits and stopping conditions are retained.
+tests or network requests. The main thread handles tests, runtime verification
+(across web, mobile simulator/device, desktop, CLI, or live service surfaces),
+and the shared HANDOFF block. Existing review limits and stopping conditions are
+retained.
 
 For independent implementation packages, use at most three Obiwan instances
 within the client's available capacity. Packages that share files or depend on

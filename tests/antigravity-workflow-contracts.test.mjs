@@ -120,6 +120,13 @@ test('skills keep the UNDERSTANDING comparison and the review bound', () => {
   }
 });
 
+test('the-jedi-path skill requires runtime verification instead of browser-only checks', () => {
+  const text = skill('the-jedi-path');
+  assert.match(text, /## Runtime verification/);
+  assert.match(text, /CHECKS and RUNTIME/);
+  assert.doesNotMatch(text, /## Browser verification|\bBROWSER:|CHECKS and BROWSER/);
+});
+
 test('skills say how to run vader', () => {
   for (const name of ownSkills) assert.equal(skill(name).includes(runningVader), true, name);
   const files = [
