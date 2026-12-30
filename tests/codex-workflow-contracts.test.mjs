@@ -9,7 +9,7 @@ import test from 'node:test';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const edition = join(root, 'codex');
 const names = ['the-jedi-path', 'the-force-trials', 'disturbance-in-the-force', 'transmit-to-coruscant'];
-const expected = { palpatine: ['gpt-6.2-sol', 'xhigh'], yoda: ['gpt-6.1-terra', 'high'], obiwan: ['gpt-6-luna', 'medium'], vader: ['gpt-6.3-astra', 'high'] };
+const expected = { palpatine: ['gpt-6.2-sol', 'xhigh'], yoda: ['gpt-6.2-astra', 'high'], 'obiwan-padawan': ['gpt-6-luna', 'medium'], obiwan: ['gpt-6.2-sol', 'medium'], 'obiwan-master': ['gpt-6.2-astra', 'high'], vader: ['gpt-6.3-astra', 'high'] };
 const read = (path) => readFileSync(join(edition, path), 'utf8');
 const agents = () => JSON.parse(execFileSync('python3', ['-c',
   'import json,pathlib,sys,tomllib; print(json.dumps({p.stem:tomllib.loads(p.read_text()) for p in pathlib.Path(sys.argv[1]).glob("*.toml")}))',
@@ -44,7 +44,8 @@ test('all four Codex skill identities survive adaptation without Claude runtime 
 const handoff = (text) => text.match(/```text\n(HANDOFF\n[\s\S]*?)\n```/)?.[1];
 test('implementation and review producers and consumers share the HANDOFF protocol', () => {
   const parsed = agents();
-  const texts = [parsed.obiwan.developer_instructions, parsed.vader.developer_instructions,
+  const texts = [parsed.obiwan.developer_instructions, parsed['obiwan-padawan'].developer_instructions,
+    parsed['obiwan-master'].developer_instructions, parsed.vader.developer_instructions,
     read('skills/the-jedi-path/SKILL.md'), read('skills/the-force-trials/SKILL.md')];
   const block = handoff(texts[0]);
   assert.ok(block);
@@ -53,15 +54,15 @@ test('implementation and review producers and consumers share the HANDOFF protoc
   for (const text of texts.slice(1)) assert.equal(handoff(text), block);
 });
 
-test('Codex obiwan and vader match the Claude prompts', () => {
+test('Codex agent bodies and descriptions match the Claude prompts', () => {
   const parsed = agents();
-  for (const name of ['obiwan', 'vader']) {
+  for (const name of ['palpatine', 'obiwan', 'obiwan-padawan', 'obiwan-master', 'vader']) {
     const [, head, body] = readFileSync(join(root, 'agents', `${name}.md`), 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
     assert.equal(parsed[name].developer_instructions.trim() === body.trim(), true, `${name} body`);
     assert.equal(parsed[name].description === head.match(/^description: (.*)$/m)[1], true, `${name} description`);
   }
   const plan = read('skills/the-jedi-path/SKILL.md');
-  assert.equal(plan.includes('`vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to `obiwan`.'), true);
+  assert.equal(plan.includes('`vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to the owning implementer.'), true);
   assert.equal(plan.includes('approved plan path'), false);
 });
 
@@ -165,7 +166,7 @@ function installFixture(t) {
   return { dir, skills, agentsDir, run };
 }
 
-test('global installer creates all eight links and can be repeated safely', (t) => {
+test('global installer creates all ten links and can be repeated safely', (t) => {
   const f = installFixture(t);
   const first = f.run();
   assert.equal(first.status, 0, first.stderr);
@@ -190,6 +191,20 @@ test('installer preflight preserves conflicting files and creates no other desti
   assert.equal(readFileSync(collision, 'utf8'), 'user configuration');
   assert.equal(existsSync(f.skills), false);
   assert.equal(existsSync(join(f.agentsDir, 'yoda.toml')), false);
+});
+
+test('installer creates no links when either new profile conflicts', (t) => {
+  for (const name of ['obiwan-padawan', 'obiwan-master']) {
+    const f = installFixture(t);
+    mkdirSync(f.agentsDir);
+    const collision = join(f.agentsDir, `${name}.toml`);
+    writeFileSync(collision, 'user configuration');
+    const result = f.run();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Conflict \(preserved\):/);
+    assert.equal(existsSync(f.skills), false);
+    assert.equal(existsSync(join(f.agentsDir, 'obiwan.toml')), false);
+  }
 });
 
 test('installer treats dangling links as conflicts rather than overwriting them', (t) => {

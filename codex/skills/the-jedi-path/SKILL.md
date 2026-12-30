@@ -9,9 +9,9 @@ Use this skill as a checklist while Codex follows its normal planning process. D
 
 ## Codex agent invocation
 
-Use the named Codex custom agents `palpatine`, `yoda`, `obiwan`, and `vader`. Their TOML files live in `${CODEX_HOME:-~/.codex}/agents/`. Apply each file's `developer_instructions`, `model`, and `model_reasoning_effort`; do not silently inherit a different model or effort. These invocation instructions are for the main thread; delegated agents follow their own role boundaries.
+Use the named Codex custom agents `palpatine`, `yoda`, `obiwan-padawan`, `obiwan`, `obiwan-master`, and `vader`. Their TOML files live in `${CODEX_HOME:-~/.codex}/agents/`. Apply each file's `developer_instructions`, `model`, and `model_reasoning_effort`; do not silently inherit a different model or effort. These invocation instructions are for the main thread; delegated agents follow their own role boundaries.
 
-Prefer the client's native custom-agent selector. If a native spawn fails because the named type is unavailable (`agent type is currently not available`), retry once with the default agent even when the role is listed. Do not retry unrelated errors. If the client exposes only generic delegation, use the default agent directly.
+Prefer the client's native custom-agent selector. If a native spawn fails because the named type is unavailable (`agent type is currently not available`), retry once with the default agent even when the role is listed. Do not retry unrelated errors. If the client exposes only generic delegation or the selected role is absent from the selector, use the default agent directly.
 
 For either generic route, read the matching TOML and spawn with `agent_type: "default"`, `fork_turns: "none"`, explicit `model` and `reasoning_effort` from `model_reasoning_effort`, or the client's equivalents. Supply the full `developer_instructions` separately from the same task input. If only one message field exists, label the two parts. If delegation fails or cannot preserve these settings and fresh context, report the required agent as unavailable; do not impersonate it in the main thread.
 
@@ -57,17 +57,23 @@ Compare `UNDERSTANDING` with the intended plan. A misunderstanding cannot be con
 
 ## Implementation handoff
 
-Identify `obiwan` as the implementer for the approved plan. `obiwan` follows the planned RED → GREEN slices, scoped verification, and applicable runtime checks; retain the evidence it needs for the final review. Planning remains planning: do not begin implementation while producing the plan.
+The main thread records one implementation profile per approved plan or independent package. Apply the first matching rule:
+
+1. Use `obiwan-master` for high-risk changes (including authorization or trust boundaries), complex refactors or tightly coupled changes across components.
+2. Use `obiwan-padawan` for bounded, mechanical edits with a known approach and focused checks.
+3. Use `obiwan` as the default for routine features, bug fixes and other work.
+
+Name the selected agent in the implementation handoff. If unavailable, report the missing profile without silently substituting another. All profiles follow the planned RED → GREEN slices, scoped verification, runtime checks and the same HANDOFF format. Keep the same owner for corrections. Do not start implementation during planning.
 
 ## Parallel implementation
 
-When slices are independent, group them into work packages that share no files, including tests, fixtures, lockfiles and generated files. List each package's slices and owned files in the plan. Run any package installs the plan needs before launching packages. Give each package its own `obiwan` and launch independent packages together, at most three at once and within the client's available agent capacity. Each instance's prompt names its package, its slices and the files it owns; the Codex agent task name identifies the package. A package that shares a file with another, or needs another's result, runs after it.
+When slices are independent, group them into work packages that share no files, including tests, fixtures, lockfiles and generated files. List each package's slices and owned files in the plan. Run any package installs the plan needs before launching packages. Give each package its own selected profile and launch independent packages together, at most three at once and within the client's available agent capacity. Each instance's prompt names its package, its slices and the files it owns; the Codex agent task name identifies the package. A package that shares a file with another, or needs another's result, runs after it.
 
-When all packages return, run the full test suite, applicable broader checks and any runtime verification. Send a failure to the `obiwan` that owns the affected file and re-run before invoking `vader`. Merge the HANDOFF blocks into one: SCOPE and UNTRACKED as unions, other fields listed per package, with the main thread's full-suite and runtime results added to CHECKS and RUNTIME. Invoke `vader` with the merged block. On `REJECTED`, send each finding to the `obiwan` that owns the affected file, then re-run the full suite, re-merge and invoke `vader` again.
+When all packages return, run the full test suite, applicable broader checks and any runtime verification. Send a failure to the owning implementer and re-run before invoking `vader`. Merge the HANDOFF blocks into one: SCOPE and UNTRACKED as unions, other fields listed per package, with the main thread's full-suite and runtime results added to CHECKS and RUNTIME. Invoke `vader` with the merged block. On `REJECTED`, send each finding to the owning implementer, then re-run the full suite, re-merge and invoke `vader` again.
 
 ## Final implementation review
 
-Before declaring the implementation complete, invoke `vader` from the main thread; `obiwan` cannot. Pass the HANDOFF block that `obiwan` returns. Do not paste the diff: `vader` reads it with git. `vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to `obiwan`.
+Before declaring the implementation complete, invoke `vader` from the main thread. Only the main thread can do this. Pass the HANDOFF block returned by the implementer. Do not paste the diff: `vader` reads it with git. `vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to the owning implementer.
 
 ```text
 HANDOFF
@@ -81,6 +87,6 @@ RUNTIME: <live UI, device, CLI, or service check result, or n/a: reason>
 BLOCKED_CHECKS: <blocked check and blocker, or none>
 ```
 
-On `REJECTED`, send the findings back to `obiwan`, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, fix what `vader` names (a missing HANDOFF field, or a diff it cannot read or finds empty) and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews.
+On `REJECTED`, send the findings back to the owning implementer, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, fix what `vader` names (a missing HANDOFF field, or a diff it cannot read or finds empty) and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews.
 
 If a required check is blocked by login, data, permissions, or unavailable runtime/device prerequisites, report that truthfully rather than claiming verification.

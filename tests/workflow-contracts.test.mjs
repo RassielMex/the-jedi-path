@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 const root = new URL('../', import.meta.url);
@@ -8,6 +8,37 @@ const debug = readFileSync(new URL('skills/disturbance-in-the-force/SKILL.md', r
 const forceTrials = readFileSync(new URL('skills/the-force-trials/SKILL.md', root), 'utf8');
 const implementer = readFileSync(new URL('agents/obiwan.md', root), 'utf8');
 const reviewer = readFileSync(new URL('agents/vader.md', root), 'utf8');
+
+test('Claude defines all six roles with the planned identities and model settings', () => {
+  const expected = {
+    palpatine: ['opus', 'high'], yoda: ['opus', 'high'],
+    'obiwan-padawan': ['haiku', 'medium'], obiwan: ['claude-sonnet-5-6', 'high'],
+    'obiwan-master': ['opus', 'high'], vader: ['fable', 'xhigh'],
+  };
+  assert.deepEqual(readdirSync(new URL('agents/', root)).sort(), Object.keys(expected).map((n) => `${n}.md`).sort());
+  for (const [name, [model, effort]] of Object.entries(expected)) {
+    const text = readFileSync(new URL(`agents/${name}.md`, root), 'utf8');
+    assert.match(text, new RegExp(`^name: ${name}$`, 'm'));
+    assert.match(text, new RegExp(`^model: ${model}$`, 'm'));
+    assert.match(text, new RegExp(`^effort: ${effort}$`, 'm'));
+  }
+});
+
+test('all three implementers share the HANDOFF protocol and Palpatine is planning-only', () => {
+  const blocks = ['obiwan', 'obiwan-padawan', 'obiwan-master'].map((name) => {
+    const text = readFileSync(new URL(`agents/${name}.md`, root), 'utf8');
+    return text.match(/```text\nHANDOFF\n[\s\S]*?```/)?.[0];
+  });
+  assert.ok(blocks[0]);
+  assert.equal(blocks[1], blocks[0]);
+  assert.equal(blocks[2], blocks[0]);
+  for (const path of ['agents/palpatine.md', 'antigravity/agents/palpatine.md']) {
+    const text = readFileSync(new URL(path, root), 'utf8');
+    assert.match(text, /You are the planner\./i);
+    assert.match(text, /do not .* begin implementation/i);
+    assert.match(text, /write or revise only the supplied absolute plan file path/i);
+  }
+});
 
 test('skill provides planning guardrails without prescribing a workflow', () => {
   assert.match(skill, /supplements Claude's normal planning process/i);
@@ -46,7 +77,7 @@ test('yoda is a read-only, zero-context plan reviewer', () => {
   const yoda = readFileSync(new URL('agents/yoda.md', root), 'utf8');
   assert.match(yoda, /^name: yoda$/m);
   assert.match(yoda, /^tools: Read, Glob, Grep$/m);
-  assert.match(yoda, /^model: claude-sonnet-5-6$/m);
+  assert.match(yoda, /^model: opus$/m);
   assert.match(yoda, /^effort: high$/m);
   assert.match(yoda, /^omitClaudeMd: true$/m);
   assert.match(yoda, /UNDERSTANDING:/);
@@ -77,12 +108,13 @@ test('independent packages run in parallel obiwan instances with one vader revie
   assert.match(skill, /Each instance's prompt names its package, its slices and the files it owns; the Agent call's description carries the package name/);
   assert.match(skill, /at most three at once/i);
   assert.match(skill, /run the full test suite, applicable broader checks and any runtime verification/);
-  assert.match(skill, /Send a failure to the `obiwan` that owns the affected file and re-run before invoking `vader`/);
+  assert.match(skill, /Send a failure to the owning implementer and re-run before invoking `vader`/);
   assert.match(skill, /other fields listed per package, with the main thread's full-suite and runtime results added to CHECKS and RUNTIME/);
   assert.match(implementer, /leave the full suite, repository-wide formatters, package installs and runtime verification to the main thread/);
   assert.match(skill, /Invoke `vader` with the merged block/);
-  assert.match(skill, /send each finding to the `obiwan` that owns the affected file, then re-run the full suite, re-merge and invoke `vader` again/);
-  assert.match(implementer, /When your prompt assigns you a work package, other `obiwan` instances may be working in the same tree/);
+  assert.match(skill, /send anything missing back to the owning implementer\./);
+  assert.match(skill, /send each finding to the owning implementer, then re-run the full suite, re-merge and invoke `vader` again/);
+  assert.match(implementer, /When your prompt assigns you a work package, other Obiwan profiles may be working in the same tree/);
   assert.match(implementer, /Edit only the files your package owns/);
   assert.match(implementer, /Run only your package's targeted tests/);
   assert.match(implementer, /Never run `git stash`, `git checkout`, `git switch`, `git restore`, `git reset` or `git clean`/);
@@ -172,7 +204,7 @@ test('main thread runs vader and bounds the review loop', () => {
     assert.match(text, /After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed/);
     assert.match(text, /A change the user directs starts a new count of two reviews/);
   }
-  assert.match(skill, /send the findings back to `obiwan`/i);
+  assert.match(skill, /send the findings back to the owning implementer/i);
 });
 
 test('reviewer falls back when the repository has no commits', () => {

@@ -7,6 +7,12 @@ description: "Planning guardrails for software changes. Use whenever you plan a 
 
 Use this skill as a checklist while Claude follows its normal planning process. Do not replace that process with a fixed template or require a separate approval phase. These guardrails apply to the implementation work that follows the plan.
 
+## Plan drafting
+
+The main thread invokes `palpatine` to draft or revise the implementation plan. Supply the user's goal, settled decisions and constraints, relevant repository context, and an absolute output plan path. Palpatine writes that plan and returns open decisions or missing evidence to the main thread. The main thread handles user questions through the host's normal planning process, then sends settled answers back to Palpatine.
+
+Palpatine does not implement changes or spawn agents. The main thread owns the Yoda review below and sends required plan revisions to Palpatine within that same bounded review loop. Delegating plan writing does not authorize implementation or add an approval phase.
+
 ## Keep these concerns in the plan
 
 - For an unknown bug cause, establish reproduction and root-cause evidence before proposing a fix.
@@ -41,17 +47,23 @@ Compare `UNDERSTANDING` with the intended plan. A misunderstanding cannot be con
 
 ## Implementation handoff
 
-Identify `obiwan` as the implementer for the approved plan. `obiwan` follows the planned RED → GREEN slices, scoped verification, and applicable runtime checks; retain the evidence it needs for the final review. Planning remains planning: do not begin implementation while producing the plan.
+The main thread records one implementation profile per approved plan or independent package. Apply the first matching rule:
+
+1. Use `obiwan-master` for high-risk changes (including authorization or trust boundaries), complex refactors or tightly coupled changes across components.
+2. Use `obiwan-padawan` for bounded, mechanical edits with a known approach and focused checks.
+3. Use `obiwan` as the default for routine features, bug fixes and other work.
+
+Name the selected agent in the implementation handoff. If unavailable, report the missing profile without silently substituting another. All profiles follow the planned RED → GREEN slices, scoped verification, runtime checks and the same HANDOFF format. Keep the same owner for corrections. Do not start implementation during planning.
 
 ## Parallel implementation
 
-When slices are independent, group them into work packages that share no files, including tests, fixtures, lockfiles and generated files. List each package's slices and owned files in the plan. Run any package installs the plan needs before launching packages. Give each package its own `obiwan` and launch them in one message, at most three at once. Each instance's prompt names its package, its slices and the files it owns; the Agent call's description carries the package name. A package that shares a file with another, or needs another's result, runs after it.
+When slices are independent, group them into work packages that share no files, including tests, fixtures, lockfiles and generated files. List each package's slices and owned files in the plan. Run any package installs the plan needs before launching packages. Give each package its own selected profile and launch them in one message, at most three at once. Each instance's prompt names its package, its slices and the files it owns; the Agent call's description carries the package name. A package that shares a file with another, or needs another's result, runs after it.
 
-When all packages return, run the full test suite, applicable broader checks and any runtime verification. Send a failure to the `obiwan` that owns the affected file and re-run before invoking `vader`. Merge the HANDOFF blocks into one: SCOPE and UNTRACKED as unions, other fields listed per package, with the main thread's full-suite and runtime results added to CHECKS and RUNTIME. Invoke `vader` with the merged block. On `REJECTED`, send each finding to the `obiwan` that owns the affected file, then re-run the full suite, re-merge and invoke `vader` again.
+When all packages return, run the full test suite, applicable broader checks and any runtime verification. Send a failure to the owning implementer and re-run before invoking `vader`. Merge the HANDOFF blocks into one: SCOPE and UNTRACKED as unions, other fields listed per package, with the main thread's full-suite and runtime results added to CHECKS and RUNTIME. Invoke `vader` with the merged block. On `REJECTED`, send each finding to the owning implementer, then re-run the full suite, re-merge and invoke `vader` again.
 
 ## Final implementation review
 
-Before declaring the implementation complete, invoke `vader` from the main thread; `obiwan` cannot. Pass the HANDOFF block that `obiwan` returns. Do not paste the diff: `vader` reads it with git. `vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to `obiwan`.
+Before declaring the implementation complete, invoke `vader` from the main thread. Only the main thread can do this. Pass the HANDOFF block returned by the implementer. Do not paste the diff: `vader` reads it with git. `vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to the owning implementer.
 
 ```text
 HANDOFF
@@ -65,6 +77,6 @@ RUNTIME: <live UI, device, CLI, or service check result, or n/a: reason>
 BLOCKED_CHECKS: <blocked check and blocker, or none>
 ```
 
-On `REJECTED`, send the findings back to `obiwan`, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, fix what `vader` names (a missing HANDOFF field, or a diff it cannot read or finds empty) and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews.
+On `REJECTED`, send the findings back to the owning implementer, then invoke `vader` again with the updated HANDOFF block. On `BLOCKED`, fix what `vader` names (a missing HANDOFF field, or a diff it cannot read or finds empty) and invoke `vader` again. Report completion only for the diff `vader` last approved: any change after a review, including a fix for a minor finding, goes back to `vader`. After the second review, make no further changes; unless `vader` approved with no findings, report the verdict and any findings and ask the user how to proceed. A change the user directs starts a new count of two reviews.
 
 If a required check is blocked by login, data, permissions, or unavailable runtime/device prerequisites, report that truthfully rather than claiming verification.

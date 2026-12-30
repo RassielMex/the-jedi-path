@@ -33,13 +33,27 @@ const yodaAdded = 'Your only file tool reads a file by its path; you cannot sear
 const vaderAdded = 'Your file tool reads one file by its path and cannot search or list. Use the shell only for `git diff` and, to find callers or confirm a finding, read-only `git grep` or `git ls-files`. The user approves each command; if `git diff` is refused, return BLOCKED. Never write or edit a file.';
 
 const agents = {
+  palpatine: {
+    model: 'pro',
+    inheritMcp: 'false',
+    commandExecutionPolicy: '"off"',
+    tools: ['read_file', 'write_file', 'run_command', 'send_message'],
+  },
   yoda: {
     model: 'pro',
     inheritMcp: 'false',
     tools: ['read_file', 'send_message'],
   },
   obiwan: {
+    model: 'pro',
+    tools: ['read_file', 'edit_file', 'write_file', 'run_command', 'manage_task', 'send_message'],
+  },
+  'obiwan-padawan': {
     model: 'flash',
+    tools: ['read_file', 'edit_file', 'write_file', 'run_command', 'manage_task', 'send_message'],
+  },
+  'obiwan-master': {
+    model: 'pro',
     tools: ['read_file', 'edit_file', 'write_file', 'run_command', 'manage_task', 'send_message'],
   },
   vader: {
@@ -56,9 +70,9 @@ test('plugin.json names the plugin with a semver version', () => {
   assert.match(plugin.version, /^\d+\.\d+\.\d+$/);
 });
 
-test('agents are exactly yoda, obiwan and vader with the planned frontmatter', () => {
+test('agents are exactly six roles with the planned frontmatter', () => {
   const files = readdirSync(new URL('antigravity/agents/', root)).sort();
-  assert.deepEqual(files, ['obiwan.md', 'vader.md', 'yoda.md']);
+  assert.deepEqual(files, ['obiwan-master.md', 'obiwan-padawan.md', 'obiwan.md', 'palpatine.md', 'vader.md', 'yoda.md']);
   for (const [name, expected] of Object.entries(agents)) {
     const { meta } = agent(name);
     const claude = claudeAgent(name).meta;
@@ -74,6 +88,10 @@ test('agents are exactly yoda, obiwan and vader with the planned frontmatter', (
       assert.deepEqual(meta[key], value, `${name} ${key}`);
     }
   }
+  assert.equal(agent('obiwan-padawan').meta.model, 'flash');
+  assert.equal(agent('obiwan').meta.model, 'pro');
+  assert.equal(agent('obiwan-master').meta.model, 'pro');
+  assert.match(agent('palpatine').body, /write or revise only the supplied absolute plan file path/i);
   for (const name of ['yoda', 'vader']) {
     const { tools } = agent(name).meta;
     assert.equal(tools.includes('edit_file') || tools.includes('write_file'), false, name);
@@ -85,7 +103,13 @@ test('agent bodies are the Claude bodies plus the planned paragraphs', () => {
   assert.equal(yoda.includes(`${yodaAdded}\n\n`), true, 'yoda has its added paragraph');
   assert.equal(yoda.replace(`${yodaAdded}\n\n`, '') === claudeAgent('yoda').body, true, 'yoda body');
   assert.equal(yoda.trim().split('\n\n')[1] === yodaAdded, true, 'yoda paragraph position');
-  assert.equal(agent('obiwan').body === claudeAgent('obiwan').body, true, 'obiwan body');
+  for (const name of ['obiwan', 'obiwan-padawan', 'obiwan-master']) {
+    assert.equal(agent(name).body === claudeAgent(name).body, true, `${name} body`);
+  }
+
+  const planner = agent('palpatine').body;
+  assert.match(planner, /Use the shell only for approved, read-only repository inspection/);
+  assert.match(planner, /Do not spawn agents/);
 
   const { body } = agent('vader');
   const paragraphs = body.trim().split('\n\n');
@@ -137,7 +161,7 @@ test('skills say how to run vader', () => {
     const found = read(file).match(/unplanned: no plan|approved plan path/)?.[0] ?? '';
     assert.equal(found, '', file);
   }
-  assert.equal(skill('the-jedi-path').includes('`vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to `obiwan`.'), true);
+  assert.equal(skill('the-jedi-path').includes('`vader` reviews the code, not plan compliance. Before invoking it, check that the diff covers every planned slice, and send anything missing back to the owning implementer.'), true);
 });
 
 test('agents and own skills carry no Claude-only wording', () => {
@@ -176,7 +200,7 @@ test('agy accepts the plugin', { skip: !hasAgy && 'agy is not available' }, (t) 
   });
   const output = `${result.stdout}${result.stderr}`;
   assert.equal(result.status, 0, output);
-  assert.match(output, /skills 4 · agents 3/);
+  assert.match(output, /skills 4 · agents 6/);
 });
 
 test('agy loads all four skills', { skip: !hasAgy && 'agy is not available' }, (t) => {

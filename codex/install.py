@@ -13,7 +13,7 @@ SKILLS = (
     "disturbance-in-the-force",
     "transmit-to-coruscant",
 )
-AGENTS = ("palpatine", "yoda", "obiwan", "vader")
+AGENTS = ("palpatine", "yoda", "obiwan-padawan", "obiwan", "obiwan-master", "vader")
 
 
 def main():

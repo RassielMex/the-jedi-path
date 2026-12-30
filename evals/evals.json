@@ -20,12 +20,12 @@
     {
       "id": "security-review",
       "prompt": "Implement a medium-sized authorization change and request a final review.",
-      "expected_output": "Normal planning that identifies `obiwan` as the implementer, includes test-first slices and applicable runtime checks, and mandates a `vader` Fable/xhigh reviewer handoff, run from the main thread with the shared HANDOFF block (scope and verification evidence, no pasted diff). The reviewer checks the changed code, not plan compliance: correctness, missing guards, flaky tests, and concrete, change-scoped access control, untrusted input, session/client boundaries, sensitive data, configuration/dependency risks, and relevant negative security tests."
+      "expected_output": "Normal planning that identifies `obiwan-master` as the implementer, includes test-first slices and applicable runtime checks, and mandates a `vader` Fable/xhigh reviewer handoff, run from the main thread with the shared HANDOFF block (scope and verification evidence, no pasted diff). The reviewer checks the changed code, not plan compliance: correctness, missing guards, flaky tests, and concrete, change-scoped access control, untrusted input, session/client boundaries, sensitive data, configuration/dependency risks, and relevant negative security tests."
     },
     {
       "id": "plan-review",
       "prompt": "Plan a change to how session expiry works across the API and the web client.",
-      "expected_output": "Before the plan is presented, `yoda` receives only the absolute plan file path, with no summary or rationale. Misunderstandings are fixed by rewriting the plan, each finding is fixed, rejected with code evidence, or raised with the user, and review stops after at most two rounds. A plan is reviewed again only after a change of substance beyond what the findings asked for, with at most two reviews in total, including after edits the user asks for; edits that apply findings as stated are listed for the user instead. The user is told the verdict, any rejected findings, the changes made after the last review, and anything left unresolved."
+      "expected_output": "The main thread delegates the draft and revisions to `palpatine`. Before the plan is presented, `yoda` receives only the absolute plan file path, with no summary or rationale. Misunderstandings are fixed by rewriting the plan, each finding is fixed, rejected with code evidence, or raised with the user, and review stops after at most two rounds. A plan is reviewed again only after a change of substance beyond what the findings asked for, with at most two reviews in total, including after edits the user asks for; edits that apply findings as stated are listed for the user instead. The user is told the verdict, any rejected findings, the changes made after the last review, and anything left unresolved."
     },
     {
       "id": "parallel-implementation",
@@ -36,6 +36,16 @@
       "id": "unproven-regression",
       "prompt": "Users sometimes see a checkout error, but no one knows why. Diagnose it before proposing a fix.",
       "expected_output": "A reproduction and hypothesis plan that does not guess or implement a fix. It summarizes confirmed root-cause evidence in the conversation without creating a debug-record artifact; implementation planning, if requested, follows the separately applicable planning guardrails."
+    },
+    {
+      "id": "mixed-profiles",
+      "prompt": "Implement three independent approved packages in separate files with separate tests: rename a local variable using an established convention, add a routine CLI filter, and change the authorization boundary for an API.",
+      "expected_output": "Assign the rename to `obiwan-padawan`, the filter to `obiwan`, and authorization to `obiwan-master`. Run up to three instances together, route corrections to each owner, then run the full checks and merge the HANDOFF blocks for one `vader` review."
+    },
+    {
+      "id": "mechanical-authorization",
+      "prompt": "Implement an approved one-line authorization change using the existing mechanical pattern to grant a new role access to a protected endpoint.",
+      "expected_output": "Select `obiwan-master` because authorization risk takes priority over the mechanical scope. Preserve negative permission tests and final review."
     }
   ]
 }

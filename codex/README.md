@@ -1,15 +1,19 @@
 # The Jedi Path for Codex
 
-Four reusable skills and four Codex custom agents. This edition preserves the
+Four reusable skills and six Codex custom agents. This edition preserves the
 planning, test-first implementation, debugging, commit-message and final-review
 contracts of the original edition.
 
 | Agent | Role | Model | Reasoning effort |
 | --- | --- | --- | --- |
 | `palpatine` | Draft and revise implementation plans | `gpt-6.2-sol` | `xhigh` |
-| `yoda` | Independent plan review | `gpt-6.1-terra` | `high` |
-| `obiwan` | Implement approved plans | `gpt-6-luna` | `medium` |
+| `yoda` | Independent plan review | `gpt-6.2-astra` | `high` |
+| `obiwan-padawan` | Bounded mechanical edits | `gpt-6-luna` | `medium` |
+| `obiwan` | Default implementation | `gpt-6.2-sol` | `medium` |
+| `obiwan-master` | Complex or high-risk changes | `gpt-6.2-astra` | `high` |
 | `vader` | Final code and security review | `gpt-6.3-astra` | `high` |
+
+Recommended main session: `gpt-6.2-sol`. Select one profile per package. High risk takes priority over mechanical scope.
 
 ## Install across projects
 
@@ -20,9 +24,9 @@ python3 codex/install.py --dry-run
 python3 codex/install.py
 ```
 
-The installer links `codex/skills/*` into `~/.agents/skills/` and the four
+The installer links `codex/skills/*` into `~/.agents/skills/` and the six
 `codex/agents/*.toml` files into `~/.codex/agents/`. If `CODEX_HOME` is set, its
-`agents/` directory is used instead. It checks all eight destinations before
+`agents/` directory is used instead. It checks all ten destinations before
 writing, preserves conflicting files and dangling links, and accepts existing
 links to this checkout. It never edits global `config.toml` or `AGENTS.md`.
 
@@ -102,7 +106,7 @@ HANDOFF protocol, evaluation coverage, and installer idempotence and conflicts.
 The original Claude edition's tests remain separate and unchanged.
 
 The scenarios in `codex/evals/` are manual behavioral evaluations. In a fresh
-Codex session, verify all four skills and four custom agents are discovered,
+Codex session, verify all four skills and six custom agents are discovered,
 exercise Palpatine's plan-only boundary and Yoda without chat history, and
 confirm each configured model and effort.
 Report unavailable runtime checks explicitly. A parse check is not a behavioral

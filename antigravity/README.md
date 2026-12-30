@@ -1,18 +1,21 @@
 # The Jedi Path for Antigravity
 
-Four skills and three custom agents for the Antigravity CLI (`agy`), keeping the
+Four skills and six custom agents for the Antigravity CLI (`agy`), keeping the
 planning guardrails, test-first implementation and final review of the original
 edition.
 
 | Agent | Role | Model tier |
 | --- | --- | --- |
+| `palpatine` | Draft and revise plans only | `pro` |
 | `yoda` | Plan review | `pro` |
-| `obiwan` | Implementation | `flash` |
+| `obiwan-padawan` | Bounded mechanical edits | `flash` |
+| `obiwan` | Default implementation | `pro` |
+| `obiwan-master` | Complex or high-risk changes | `pro` |
 | `vader` | Final code and security review | `pro` |
 
 On 2026-12-21 a `pro` subagent ran on Gemini Helium (XHigh) and a `flash` one on
-Gemini Hydrogen (High). That mapping may change. Choose a Gemini model for the
-main session.
+Gemini Hydrogen (High). That mapping may change. We recommend Gemini Neon for the main session.
+Obiwan and Master use the same tier. Choose Master for high-risk work even when the edit is small.
 
 Agent files cannot select a Claude model, so the reviewer is a Google model.
 
@@ -34,6 +37,7 @@ agy plugin list   # must show the-jedi-path
 
 ## Limits
 
+- `palpatine` may write only the requested plan by instruction. Approve only read-only repository inspection commands.
 - `yoda` and `vader` have no edit tools and no MCP tools.
 - `yoda` cannot search, so callers outside the files it reads are not checked.
 - `vader` searches only through shell commands you approve.
@@ -45,6 +49,8 @@ agy plugin list   # must show the-jedi-path
 - Do not run reviews with `--dangerously-skip-permissions`.
 
 ## Verify
+
+Run the mixed-profile scenario in [the shared evaluations](../evals/evals.json) using `invoke_subagent` in workspace `inherit`. Confirm the three profile names and tiers above, and one consolidated Vader review.
 
 ```bash
 node --test tests/*.test.mjs
